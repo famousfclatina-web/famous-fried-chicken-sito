@@ -287,7 +287,7 @@
 /* Nomi prodotto e nastro: stesso font dei titoli (Obviously Narrow Bold) */
 .spec-card__name, .best-card__name, .ticker__track { font-family: var(--font-display); font-weight: 400; font-stretch: normal; }
 
-/* ---------- Popup Fidelity all'apertura ---------- */
+/* ---------- Popup Famous Card all'apertura ---------- */
 .promo {
   padding: 0; border: 0; background: transparent; overflow: visible;
   width: min(420px, calc(100% - 32px)); max-height: calc(100dvh - 32px);

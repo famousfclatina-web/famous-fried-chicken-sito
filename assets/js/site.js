@@ -233,7 +233,7 @@
     observer.observe(media);
   }
 
-  /** Popup della Fidelity Card: a ogni nuova apertura del sito, una volta per visita. */
+  /** Popup della Famous Card: a ogni nuova apertura del sito, una volta per visita. */
   function setupPromo() {
     const promo = $('[data-promo]');
     if (!promo || typeof promo.showModal !== 'function' || promoSeenThisVisit()) return;

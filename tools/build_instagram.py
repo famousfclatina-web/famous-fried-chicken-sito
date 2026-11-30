@@ -5,6 +5,10 @@ Legge il feed JSON di Behold (collegato all'account @famousfriedchicken.it), sca
 in assets/img/instagram/ come WebP e riscrive la lista tra i marcatori IG:START / IG:END di index.html.
 Gira ogni ora nella stessa GitHub Action del menu. Se il feed non risponde, il sito resta com'è.
 
+Post fissati: Instagram non passa al feed i post in collaborazione pubblicati da un ALTRO account
+(es. Marinella con Famous come collaboratore). Quelli si aggiungono a mano in tools/instagram_fissati.json,
+con la loro immagine in assets/img/instagram/fissati/: escono per primi, poi i post automatici fino a 6.
+
 Uso: python3 tools/build_instagram.py [--feed URL]
 """
 import argparse
@@ -22,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
+PINNED_FILE = ROOT / "tools" / "instagram_fissati.json"
 IMG_DIR = ROOT / "assets" / "img" / "instagram"
 DEFAULT_FEED = "https://feeds.behold.so/xf0AyBv5p7yRoYHL03oR"
 MAX_POSTS = 6  # il piano gratuito di Behold restituisce al massimo 6 post
@@ -81,6 +86,42 @@ def valid_post(post: dict) -> dict | None:
     }
 
 
+POST_LINK_RE = re.compile(r"^https://www\.instagram\.com/(?:[\w.]+/)?(p|reel|tv)/([\w-]+)/?$")
+
+
+def load_pinned() -> list[dict]:
+    """Post fissati a mano (le collaborazioni pubblicate da altri account). Le voci non valide vengono saltate."""
+    if not PINNED_FILE.exists():
+        return []
+    try:
+        entries = json.loads(PINNED_FILE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as err:
+        print(f"Instagram: {PINNED_FILE.name} non è un JSON valido ({err}), ignoro i post fissati", file=sys.stderr)
+        return []
+    pinned = []
+    for entry in entries if isinstance(entries, list) else []:
+        link = str(entry.get("link", "")).strip()
+        image = str(entry.get("immagine", "")).strip()
+        match = POST_LINK_RE.match(link)
+        if not match or not image.startswith("assets/img/instagram/fissati/") or not (ROOT / image).is_file():
+            print(f"Instagram: post fissato saltato (link o immagine non validi): {link or entry}", file=sys.stderr)
+            continue
+        pinned.append({
+            "code": match.group(2),
+            "href": link,
+            "image_path": image,
+            "is_video": str(entry.get("tipo", "post")).lower() == "reel",
+            "date": str(entry.get("data", "")).strip(),
+            "caption": str(entry.get("testo", "")).strip()[:90],
+        })
+    return pinned
+
+
+def code_of(link: str) -> str:
+    match = POST_LINK_RE.match(link)
+    return match.group(2) if match else link
+
+
 def save_image(url: str, post_id: str) -> str:
     """Scarica l'anteprima una sola volta (gli id dei post non cambiano)."""
     target = IMG_DIR / f"ig-{post_id}.webp"
@@ -96,14 +137,14 @@ def save_image(url: str, post_id: str) -> str:
     return target.name
 
 
-def render_item(post: dict, image_name: str) -> str:
+def render_item(post: dict, image_src: str) -> str:
     kind = "Reel" if post["is_video"] else "Post"
-    label = f"{kind} Instagram del {post['date']}"
+    label = f"{kind} Instagram del {post['date']}" if post["date"] else f"{kind} Instagram"
     if post["caption"]:
         label += f": {post['caption']}"
     return (
         f'            <li><a class="social-post" href="{html.escape(post["href"])}" target="_blank" rel="noopener" '
-        f'aria-label="{html.escape(label)}"><img src="assets/img/instagram/{image_name}" alt="" width="640" height="640" '
+        f'aria-label="{html.escape(label)}"><img src="{html.escape(image_src)}" alt="" width="640" height="640" '
         f'loading="lazy">{PLAY_ICON if post["is_video"] else ""}</a></li>'
     )
 
@@ -120,12 +161,16 @@ def main() -> None:
     raw_posts = feed.get("posts") if isinstance(feed, dict) else None
     if not isinstance(raw_posts, list):
         fail("il feed non contiene una lista di post")
-    posts = [p for p in (valid_post(x) for x in raw_posts if isinstance(x, dict)) if p][:MAX_POSTS]
-    if len(posts) < 3:
-        fail(f"troppo pochi post validi ({len(posts)}), lascio la griglia com'è")
+    pinned = load_pinned()[:MAX_POSTS]
+    pinned_codes = {p["code"] for p in pinned}
+    feed_posts = [p for p in (valid_post(x) for x in raw_posts if isinstance(x, dict)) if p and code_of(p["href"]) not in pinned_codes]
+    posts = feed_posts[: MAX_POSTS - len(pinned)]
+    if len(pinned) + len(posts) < 3:
+        fail(f"troppo pochi post validi ({len(pinned) + len(posts)}), lascio la griglia com'è")
 
     IMG_DIR.mkdir(parents=True, exist_ok=True)
-    items = [render_item(p, save_image(p["image"], p["id"])) for p in posts]
+    items = [render_item(p, p["image_path"]) for p in pinned]
+    items += [render_item(p, f"assets/img/instagram/{save_image(p['image'], p['id'])}") for p in posts]
 
     page = INDEX.read_text(encoding="utf-8")
     start, end = page.find(MARK_START), page.find(MARK_END)
@@ -138,7 +183,7 @@ def main() -> None:
     for old in IMG_DIR.glob("*.webp"):
         if old.name not in keep:
             old.unlink()
-    print(f"Instagram: {len(posts)} post aggiornati")
+    print(f"Instagram: {len(pinned)} fissati + {len(posts)} dal feed")
 
 
 if __name__ == "__main__":

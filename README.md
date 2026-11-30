@@ -53,5 +53,5 @@ tests/                  test della logica: node --test tests/menu-logic.test.js
 ## Da confermare con il locale
 
 - Orari: il sito usa gli orari di asporto impostati su Qromo (tutti i giorni 12:00–23:00).
-- Testi Fidelity: il dettaglio del programma fedeltà non è pubblico, per ora il box rimanda alle storie Instagram.
+- Famous Card (programma fedeltà): box "Famous Card" e popup rimandano a https://ffccard.up.railway.app/famouscard.
 - Privacy e cookie: il sito non usa cookie né servizi esterni; il carrello è salvato solo nel browser del cliente. Aggiungi comunque l'informativa privacy del locale prima della pubblicazione.
