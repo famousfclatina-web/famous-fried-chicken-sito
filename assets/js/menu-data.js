@@ -3381,6 +3381,18 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [],
           "options": []
+        },
+        {
+          "id": 914073,
+          "name": "",
+          "description": "",
+          "price": 0,
+          "image": null,
+          "available": false,
+          "spice": 0,
+          "tags": [],
+          "pairsWith": [],
+          "options": []
         }
       ]
     },
