@@ -3382,18 +3382,6 @@ window.FFC_MENU = {
             820897
           ],
           "options": []
-        },
-        {
-          "id": 914073,
-          "name": "",
-          "description": "",
-          "price": 0,
-          "image": null,
-          "available": false,
-          "spice": 0,
-          "tags": [],
-          "pairsWith": [],
-          "options": []
         }
       ]
     },
