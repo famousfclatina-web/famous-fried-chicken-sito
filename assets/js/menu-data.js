@@ -58,8 +58,8 @@ window.FFC_MENU = {
   "bestSellers": [
     820897,
     820898,
-    828529,
-    820885
+    820881,
+    828529
   ],
   "categories": [
     {
@@ -508,9 +508,9 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             828474,
-            820905,
             820899,
-            820904
+            820905,
+            828463
           ],
           "options": [
             {
@@ -3140,8 +3140,8 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             820897,
-            820898,
             827836,
+            820898,
             820892
           ],
           "options": [
@@ -3280,8 +3280,8 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             820897,
-            828528,
             828529,
+            828528,
             828474
           ],
           "options": []
@@ -3295,7 +3295,9 @@ window.FFC_MENU = {
           "available": true,
           "spice": 0,
           "tags": [],
-          "pairsWith": [],
+          "pairsWith": [
+            828529
+          ],
           "options": []
         },
         {
@@ -3336,11 +3338,7 @@ window.FFC_MENU = {
           "available": true,
           "spice": 0,
           "tags": [],
-          "pairsWith": [
-            828529,
-            820898,
-            820904
-          ],
+          "pairsWith": [],
           "options": [
             {
               "id": 179088,
@@ -3378,7 +3376,8 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             820898,
-            820899
+            820899,
+            820897
           ],
           "options": []
         }
@@ -3473,9 +3472,7 @@ window.FFC_MENU = {
           "available": true,
           "spice": 1,
           "tags": [],
-          "pairsWith": [
-            828529
-          ],
+          "pairsWith": [],
           "options": []
         },
         {
@@ -3487,7 +3484,10 @@ window.FFC_MENU = {
           "available": true,
           "spice": 0,
           "tags": [],
-          "pairsWith": [],
+          "pairsWith": [
+            828529,
+            827836
+          ],
           "options": []
         },
         {
@@ -3648,8 +3648,7 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            828529,
-            820905
+            828529
           ],
           "options": []
         },
