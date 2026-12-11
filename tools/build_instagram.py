@@ -33,6 +33,8 @@ MAX_POSTS = 6  # il piano gratuito di Behold restituisce al massimo 6 post
 IMG_WIDTH = 640
 TIMEOUT_S = 30
 ALLOWED_IMAGE_HOSTS = ("behold.pictures", "cdn2.behold.pictures")
+# Riserva: le anteprime ufficiali di Instagram, se Behold rifiuta l'immagine (succede con errore 403)
+FALLBACK_IMAGE_HOST_RE = re.compile(r"^[\w-]+\.(cdninstagram\.com|fbcdn\.net)$")
 MARK_START = "<!-- IG:START -->"
 MARK_END = "<!-- IG:END -->"
 MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
@@ -70,6 +72,11 @@ def valid_post(post: dict) -> dict | None:
     sizes = post.get("sizes") or {}
     image = (sizes.get("medium") or sizes.get("large") or {}).get("mediaUrl", "")
     if host_of(image) not in ALLOWED_IMAGE_HOSTS:
+        image = ""
+    fallback = str(post.get("thumbnailUrl") or "") if post.get("mediaType") == "VIDEO" else str(post.get("mediaUrl") or "")
+    if not FALLBACK_IMAGE_HOST_RE.match(host_of(fallback)):
+        fallback = ""
+    if not image and not fallback:
         return None
     try:
         when = datetime.strptime(str(post.get("timestamp", ""))[:10], "%Y-%m-%d")
@@ -80,6 +87,7 @@ def valid_post(post: dict) -> dict | None:
         "id": post_id,
         "href": permalink,
         "image": image,
+        "fallback": fallback,
         "is_video": post.get("mediaType") == "VIDEO",
         "date": f"{when.day} {MONTHS[when.month - 1]}",
         "caption": caption.splitlines()[0][:90] if caption else "",
@@ -122,12 +130,20 @@ def code_of(link: str) -> str:
     return match.group(2) if match else link
 
 
-def save_image(url: str, post_id: str) -> str:
-    """Scarica l'anteprima una sola volta (gli id dei post non cambiano)."""
+def save_image(urls: list[str], post_id: str) -> str:
+    """Scarica l'anteprima una sola volta (gli id dei post non cambiano): prima da Behold, poi da Instagram."""
     target = IMG_DIR / f"ig-{post_id}.webp"
     if target.exists():
         return target.name
-    data = fetch(url)
+    data = None
+    for url in [u for u in urls if u]:
+        try:
+            data = fetch(url)
+            break
+        except Exception as err:  # immagine rifiutata o irraggiungibile: provo la successiva
+            print(f"Instagram: immagine del post {post_id} non scaricata da {host_of(url)} ({err})", file=sys.stderr)
+    if data is None:
+        fail(f"nessuna immagine scaricabile per il post {post_id}")
     with tempfile.NamedTemporaryFile(suffix=".jpg") as tmp:
         tmp.write(data)
         tmp.flush()
@@ -170,7 +186,7 @@ def main() -> None:
 
     IMG_DIR.mkdir(parents=True, exist_ok=True)
     items = [render_item(p, p["image_path"]) for p in pinned]
-    items += [render_item(p, f"assets/img/instagram/{save_image(p['image'], p['id'])}") for p in posts]
+    items += [render_item(p, f"assets/img/instagram/{save_image([p['image'], p['fallback']], p['id'])}") for p in posts]
 
     page = INDEX.read_text(encoding="utf-8")
     start, end = page.find(MARK_START), page.find(MARK_END)
