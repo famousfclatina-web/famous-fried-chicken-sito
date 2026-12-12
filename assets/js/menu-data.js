@@ -2771,13 +2771,13 @@ window.FFC_MENU = {
         {
           "id": 820884,
           "name": "The Planted",
-          "description": "Bun brioche, pollo vegano Planted, insalata, pomodoro, formaggio vegano e salsa vegana",
+          "description": "Bun brioche, pollo Planted, insalata, pomodoro, edamer e mayonese vegana",
           "price": 890,
           "image": "assets/img/menu/item-820884.webp",
           "available": true,
           "spice": 0,
           "tags": [
-            "vegano"
+            "vegetariano"
           ],
           "pairsWith": [
             820898
@@ -2806,14 +2806,14 @@ window.FFC_MENU = {
                 },
                 {
                   "id": 1528714,
-                  "name": "NO Formaggio vegano",
+                  "name": "NO Edamer",
                   "price": 0,
                   "spice": 0,
                   "available": true
                 },
                 {
                   "id": 1528715,
-                  "name": "NO Salsa vegana",
+                  "name": "NO Mayonese vegana",
                   "price": 0,
                   "spice": 0,
                   "available": true
