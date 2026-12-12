@@ -37,7 +37,7 @@
     const out = [];
     if (!item.available) out.push('<span class="badge badge--out">Esaurito</span>');
     if (bestSellers.includes(item.id)) out.push(`<span class="badge badge--star">${ICONS.star}Più ordinato</span>`);
-    if ((item.tags || []).includes('vegano')) out.push('<span class="badge badge--veg">Vegano</span>');
+    if ((item.tags || []).includes('vegetariano')) out.push('<span class="badge badge--veg">Vegetariano</span>');
     return out.length ? `<div class="badges">${out.join('')}</div>` : '';
   }
 
