@@ -38,6 +38,14 @@ OPENING_HOURS = [
     {"day": d, "open": "11:30", "close": "24:00" if d in (4, 5) else "23:30"} for d in range(7)
 ]
 CHILI = "\U0001F336"
+# Correzioni locali ai testi di Qromo, applicate a ogni aggiornamento (chiave = id prodotto).
+# Toglile quando lo stesso testo è stato cambiato anche su Qromo.
+ITEM_OVERRIDES = {
+    820884: {  # The Planted
+        "description": "Bun brioche, pollo Planted, insalata, pomodoro, edamer e mayonese vegana",
+        "choices": {1528714: "NO Edamer", 1528715: "NO Mayonese vegana"},
+    },
+}
 
 ROOT = Path(__file__).resolve().parent.parent
 IMG_DIR = ROOT / "assets" / "img" / "menu"
@@ -226,6 +234,11 @@ def build_menu(raw, refresh):
             if item.get("composite"):
                 extras = json.loads(fetch(EXTRAS_URL.format(business_id=business_id, item_id=item_id)))
                 options = build_options(extras)
+            override = ITEM_OVERRIDES.get(item_id, {})
+            description = override.get("description", description)
+            for group in options:
+                for choice in group["choices"]:
+                    choice["name"] = override.get("choices", {}).get(choice["id"], choice["name"])
             searchable = f"{name} {description}".lower()
             items.append({
                 "id": item_id,
@@ -235,7 +248,7 @@ def build_menu(raw, refresh):
                 "image": save_image(full_size_url(item.get("picture")), f"item-{item_id}", ITEM_IMAGE_WIDTH, refresh),
                 "available": bool(item["available"]),
                 "spice": spice,
-                "tags": ["vegano"] if ("vegan" in searchable or "planted" in searchable) else [],
+                "tags": ["vegetariano"] if ("vegan" in searchable or "vegetarian" in searchable or "planted" in searchable) else [],
                 "pairsWith": [as_int(i, "abbinamento") for _, i in sorted(pairings[item_id], reverse=True)[:MAX_PAIRINGS]],
                 "options": options,
             })
