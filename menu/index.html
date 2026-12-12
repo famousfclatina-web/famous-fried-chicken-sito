@@ -89,21 +89,13 @@
       </button>
     </div>
     <div class="sheet__body">
-      <p>Tutti i prodotti possono contenere tracce dei seguenti allergeni. Per informazioni su ingredienti e allergeni chiedi al nostro staff.</p>
-      <div class="allergen-groups">
-        <section>
-          <h3>Cibi</h3>
-          <ul class="tag-list"><li>Sedano</li><li>Molluschi</li><li>Solfiti</li><li>Uova</li><li>Pesce</li><li>Lupini</li><li>Latte</li><li>Senape</li><li>Sesamo</li><li>Crostacei</li><li>Soia</li></ul>
-        </section>
-        <section>
-          <h3>Cereali</h3>
-          <ul class="tag-list"><li>Glutine</li><li>Orzo</li><li>Avena</li><li>Segale</li><li>Farro</li><li>Grano</li><li>Kamut</li></ul>
-        </section>
-        <section>
-          <h3>Frutta a guscio</h3>
-          <ul class="tag-list"><li>Arachidi</li><li>Mandorle</li><li>Noci brasiliane</li><li>Anacardi</li><li>Nocciole</li><li>Macadamia</li><li>Noce pecan</li><li>Pistacchi</li><li>Noci</li></ul>
-        </section>
+      <p class="allergen-intro">Gli allergeni di ogni prodotto secondo il Reg. UE 1169/2011. Se aggiungi glassature, salse dip o extra, somma anche i loro.</p>
+      <div class="allergen-box" data-allergen-list>
+        <p>Per informazioni su ingredienti e allergeni chiedi al nostro staff.</p>
       </div>
+      <p class="allergen-warn" data-allergen-warn></p>
+      <p class="allergen-note" data-allergen-note></p>
+      <p class="allergen-source" data-allergen-source></p>
     </div>
     <div class="sheet__foot">
       <button class="btn btn--yellow" type="button" data-close-dialog>Torna al menu</button>
@@ -111,6 +103,7 @@
   </dialog>
 
   <script src="../assets/js/menu-data.js"></script>
+  <script src="../assets/js/allergens-data.js"></script>
   <script src="../assets/js/menu-logic.js"></script>
   <script src="../assets/js/menu-render.js"></script>
   <script src="../assets/js/menu-app.js"></script>

@@ -70,5 +70,30 @@
       </section>`;
   }
 
-  root.FFCRender = { categoryNav, section };
+  /** Box "Info allergeni": per ogni prodotto gli allergeni UE e, a parte, le altre sostanze segnalate. */
+  function allergenList(data) {
+    const names = new Map(data.allergeni.map((a) => [a.id, a.nome]));
+    const otherNames = new Map((data.altri || []).map((a) => [a.id, a.nome]));
+    const groups = [];
+    data.prodotti.forEach((p) => {
+      let g = groups[groups.length - 1];
+      if (!g || g.name !== p.categoria) groups.push(g = { name: p.categoria, items: [] });
+      g.items.push(p);
+    });
+    return groups.map((g) => `
+      <section class="allergen-cat">
+        <h3>${esc(g.name)}</h3>
+        <ul class="allergen-rows" role="list">${g.items.map((p) => {
+          const tags = p.allergeni.map((id) => `<li>${esc(names.get(id) || id)}</li>`)
+            .concat((p.altri || []).map((id) => `<li class="is-other">${esc(otherNames.get(id) || id)}*</li>`));
+          return `
+          <li class="allergen-row">
+            <span class="allergen-row__name">${esc(p.prodotto)}</span>
+            ${tags.length ? `<ul class="allergen-tags" role="list">${tags.join('')}</ul>` : '<span class="allergen-none">Nessun allergene</span>'}
+          </li>`;
+        }).join('')}</ul>
+      </section>`).join('');
+  }
+
+  root.FFCRender = { categoryNav, section, allergenList };
 })(typeof self !== 'undefined' ? self : this);

@@ -65,6 +65,15 @@
     $('[data-updated]').textContent = d ? `${d}/${m}/${y}` : '';
   }
 
+  function renderAllergens() {
+    const data = root.FFC_ALLERGENS;
+    if (!data || !Array.isArray(data.prodotti)) return; // resta il testo "chiedi al nostro staff"
+    $('[data-allergen-list]').innerHTML = R.allergenList(data);
+    $('[data-allergen-warn]').textContent = data.avvertenza || '';
+    $('[data-allergen-note]').textContent = data.altri && data.altri.length ? `* ${data.notaAltri}` : '';
+    $('[data-allergen-source]').textContent = data.fonte ? `Fonte: ${data.fonte.charAt(0).toLowerCase()}${data.fonte.slice(1)}` : '';
+  }
+
   function handleHash() {
     const hash = decodeURIComponent(root.location.hash.slice(1));
     if (hash) {
@@ -90,6 +99,7 @@
   root.addEventListener('hashchange', handleHash);
 
   renderMenu();
+  renderAllergens();
   renderStatus();
   renderFooter();
   setupScrollSpy();

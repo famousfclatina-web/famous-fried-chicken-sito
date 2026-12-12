@@ -226,9 +226,32 @@ body { padding-bottom: 96px; }
 .m-order-btn { justify-self: end; }
 
 /* ---------- Allergeni ---------- */
-.allergen-groups h3 { margin: 20px 0 10px; font-weight: 900; text-transform: uppercase; font-size: 0.95rem; }
-.tag-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.tag-list li { padding: 6px 12px; border: 2px solid var(--navy); border-radius: 999px; background: #fff; font-weight: 700; font-size: 0.88rem; }
+.allergen-intro { margin: 0 0 6px; }
+.allergen-cat h3 {
+  margin: 22px 0 8px; padding: 6px 12px; border-radius: 10px;
+  background: var(--yellow); border: 2px solid var(--navy);
+  font-weight: 900; text-transform: uppercase; font-size: 0.95rem;
+}
+.allergen-rows { list-style: none; margin: 0; padding: 0; }
+.allergen-row {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
+  padding: 10px 2px; border-bottom: 1.5px solid var(--line);
+}
+.allergen-row:last-child { border-bottom: 0; }
+.allergen-row__name { flex: 1 1 11rem; font-weight: 800; }
+.allergen-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.allergen-tags li {
+  padding: 3px 10px; border-radius: 999px; background: var(--red); color: var(--cream);
+  font-weight: 800; font-size: 0.8rem; line-height: 1.4;
+}
+.allergen-tags li.is-other { background: #fff; color: var(--navy); border: 2px dashed var(--navy); padding: 1px 8px; }
+.allergen-none { font-size: 0.85rem; font-weight: 700; opacity: 0.7; }
+.allergen-warn {
+  margin: 22px 0 0; padding: 10px 14px; background: #fff;
+  border-left: 4px solid var(--red); border-radius: 6px; font-size: 0.9rem;
+}
+.allergen-note, .allergen-source { margin: 10px 0 0; font-size: 0.8rem; opacity: 0.8; }
+.allergen-note:empty, .allergen-source:empty, .allergen-warn:empty { display: none; }
 .info-sheet .sheet__foot { justify-content: flex-end; }
 
 /* ---------- Barra "Ordina su Qromo" ---------- */

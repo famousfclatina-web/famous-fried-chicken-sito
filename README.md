@@ -27,6 +27,15 @@ python3 tools/build_menu_data.py
 Lo script rigenera `assets/js/menu-data.js` e scarica in `assets/img/menu/` le foto dei prodotti nuovi.
 Con `--refresh` riscarica anche quelle già presenti. Serve `cwebp` per convertire in WebP (`brew install webp`); senza, salva i JPG originali.
 
+## Allergeni
+
+Il box "Info allergeni" del menu legge `assets/js/allergens-data.js`, generato dalla cartella `ALLERGENI`
+accanto a questa (Documenti/FAMOUS CLAUDE/ALLERGENI). Per cambiare un allergene correggi `genera_allergeni.py` lì e rilancia:
+
+```bash
+python3 ../ALLERGENI/genera_allergeni.py
+```
+
 ## Invio degli ordini
 
 Il carrello del nuovo menu replica le regole di Qromo (scelte obbligatorie, extra, "senza", glassature, quantità).
