@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '7';
+  const BUILD = '8';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -423,43 +423,6 @@
     renderInstall();
   }
 
-  // Diagnostica nascosta: 5 tocchi sul box APERTO/CHIUSO mostrano le misure dello schermo.
-  function setupDebug() {
-    let taps = 0;
-    let timer = null;
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;'
-      + 'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-    document.body.appendChild(probe);
-    const box = document.createElement('pre');
-    box.className = 'debug-box';
-    box.hidden = true;
-    document.body.appendChild(box);
-    const r = (el) => { const b = document.querySelector(el).getBoundingClientRect(); return `${Math.round(b.top)}→${Math.round(b.bottom)}`; };
-    const show = () => {
-      const cs = getComputedStyle(probe);
-      const vv = root.visualViewport;
-      box.textContent = [
-        `build ${BUILD} standalone:${isStandalone()} ios:${isIOS()}`,
-        `inner ${root.innerWidth}×${root.innerHeight}  screen ${root.screen.width}×${root.screen.height}`,
-        `visual ${vv ? Math.round(vv.width) + '×' + Math.round(vv.height) + ' top ' + Math.round(vv.offsetTop) : '-'}`,
-        `docEl ${document.documentElement.clientHeight}`,
-        `safe T${cs.paddingTop} B${cs.paddingBottom}`,
-        `phone ${r('.phone')}  tabbar ${r('.tabbar')}`,
-        `ua ${root.navigator.userAgent.replace(/^.*?\((.*?)\).*?Version\/([\d.]+).*$/, '$1 · Safari $2')}`,
-      ].join('\n');
-      box.hidden = false;
-    };
-    $('[data-status]').addEventListener('click', () => {
-      taps += 1;
-      clearTimeout(timer);
-      timer = setTimeout(() => { taps = 0; }, 1500);
-      if (taps >= 5) { taps = 0; if (box.hidden) show(); else box.hidden = true; }
-    });
-    box.addEventListener('click', () => { box.hidden = true; });
-    $('[data-debug-open]').addEventListener('click', show);
-  }
-
   function registerServiceWorker() {
     const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if (!('serviceWorker' in root.navigator) || !secure) return;
@@ -532,7 +495,6 @@
     renderOffers();
     bindEvents();
     setupInstall();
-    setupDebug();
     registerServiceWorker();
     route();
   }

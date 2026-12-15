@@ -44,7 +44,7 @@ body {
 .topbar__map svg { width: 22px; height: 22px; }
 
 .status-dot {
-  justify-self: start; cursor: pointer;
+  justify-self: start;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 11px; border-radius: 999px;
   background: var(--deep-red); color: var(--cream); border: 2px solid rgba(255, 251, 243, 0.35);
@@ -409,10 +409,3 @@ body[data-tab="ordina"] .screens { overflow: hidden; padding-bottom: 0; }
 }
 .portal__help strong { color: var(--red); }
 
-/* Diagnostica nascosta (5 tocchi sul box APERTO/CHIUSO) */
-.debug-box {
-  position: fixed; left: 8px; right: 8px; top: 40%; z-index: 99;
-  margin: 0; padding: 12px; border-radius: 12px;
-  background: rgba(0, 0, 0, 0.85); color: #7CFC9A;
-  font: 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap;
-}
