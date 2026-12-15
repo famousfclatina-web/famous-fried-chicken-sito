@@ -64,7 +64,8 @@
   function renderStatus() {
     const s = statusTexts();
     $$('[data-status]').forEach((el) => {
-      el.textContent = s.short;
+      el.textContent = s.open ? 'Aperto' : 'Chiuso';
+      el.title = s.short;
       el.classList.toggle('is-open', s.open);
     });
     $$('[data-status-long]').forEach((el) => { el.textContent = s.long; });

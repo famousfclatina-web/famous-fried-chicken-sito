@@ -9,7 +9,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#aa191e",
-  "theme_color": "#fffbf3",
+  "theme_color": "#292458",
   "categories": ["food", "shopping"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
