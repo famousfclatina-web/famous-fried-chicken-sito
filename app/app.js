@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '17';
+  const BUILD = '18';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];

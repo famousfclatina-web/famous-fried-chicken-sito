@@ -712,3 +712,8 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
 .lang-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .lang-opt { width: 100%; text-align: left; padding: 13px 14px; border: 2px solid var(--navy); border-radius: 14px; background: #fff; font: inherit; font-weight: 800; color: var(--navy); cursor: pointer; }
 .lang-opt.is-on { background: var(--navy); color: #fff; }
+
+/* ---------- Home: spazi (offerta staccata dal banner, banner con l'ombra intera, caroselli a filo) ---------- */
+.today { margin: 14px 0 20px; }
+.banners { padding-bottom: 8px; }
+.hscroll { scroll-padding-inline: 16px; }
