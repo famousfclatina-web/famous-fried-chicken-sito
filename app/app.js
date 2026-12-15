@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '13';
+  const BUILD = '14';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -362,11 +362,51 @@
         <a class="btn btn--small" href="#/card">Prendi la card gratis</a>
       </div>`;
     $('[data-offers]').innerHTML = html;
+    renderToday(st);
+  }
+
+  // Offerta del giorno anche in Home (in cima) e pallino sulla scheda Offerte finché non la vedi
+  const SEEN_KEY = 'famous.offerta.vista';
+  const todayKey = () => { const n = romeClock(); return `${n.y}-${n.m}-${n.d}`; };
+
+  function renderToday(st) {
+    const box = $('[data-today]');
+    if (st.kind === 'live') {
+      const o = st.offer;
+      box.innerHTML = `
+        <button class="today__card" type="button" data-offer="today">
+          <img class="today__img" src="${esc(o.image)}" alt="" width="160" height="160">
+          <span class="today__text">
+            <span class="today__kicker">${o.emoji} Offerta di oggi</span>
+            <span class="today__title">${esc(o.title)}</span>
+            <span class="today__price"><b>${L.formatPrice(o.price)}</b>${o.full ? ` <s>${L.formatPrice(o.full)}</s>` : ''}<em>Solo oggi</em></span>
+          </span>
+          <svg class="today__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>`;
+      box.hidden = false;
+    } else if (st.kind === 'soon') {
+      box.innerHTML = `
+        <a class="today__soon" href="#/offerte">
+          <span class="today__clock">${esc(st.hour)}</span>
+          <span><b>L'offerta di oggi esce alle ${esc(st.hour)}</b><small>Famous Days · ${waitText(st.wait)}</small></span>
+        </a>`;
+      box.hidden = false;
+    } else {
+      box.hidden = true;
+      box.innerHTML = '';
+    }
+    $('[data-offer-badge]').hidden = !(st.kind === 'live' && localStorage.getItem(SEEN_KEY) !== todayKey());
+  }
+
+  function markOfferSeen() {
+    try { localStorage.setItem(SEEN_KEY, todayKey()); } catch (e) { /* modalità privata */ }
+    $('[data-offer-badge]').hidden = true;
   }
 
   function offerSheet() {
     const st = famousDaysState();
     if (st.kind !== 'live') return;
+    markOfferSeen();
     const o = st.offer;
     openSheet(`
       <div class="deal-sheet">
@@ -740,6 +780,7 @@
     }
     closeSheet();
     if (tab === 'card') setTimeout(prefetchPages, 400);
+    if (tab === 'offerte' && famousDaysState().kind === 'live') markOfferSeen();
   }
 
   function bindLinks() {
