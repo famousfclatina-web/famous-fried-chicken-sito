@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '6';
+  const BUILD = '7';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -423,22 +423,6 @@
     renderInstall();
   }
 
-  // iOS 26, app aperta dalla Home: l'altezza della pagina è più corta dello schermo.
-  // Si usa l'altezza vera dello schermo (in verticale), solo se è più grande di quella che dà Safari.
-  function fitIOSStandalone() {
-    if (!isIOS() || !isStandalone()) return;
-    const docEl = document.documentElement;
-    docEl.classList.add('ios-standalone');
-    const update = () => {
-      const portrait = root.innerHeight >= root.innerWidth;
-      const screenH = portrait ? Math.max(root.screen.width, root.screen.height) : Math.min(root.screen.width, root.screen.height);
-      docEl.style.setProperty('--app-h', `${Math.max(screenH, root.innerHeight)}px`);
-    };
-    update();
-    root.addEventListener('resize', update);
-    root.addEventListener('orientationchange', () => setTimeout(update, 300));
-  }
-
   // Diagnostica nascosta: 5 tocchi sul box APERTO/CHIUSO mostrano le misure dello schermo.
   function setupDebug() {
     let taps = 0;
@@ -459,7 +443,7 @@
         `build ${BUILD} standalone:${isStandalone()} ios:${isIOS()}`,
         `inner ${root.innerWidth}×${root.innerHeight}  screen ${root.screen.width}×${root.screen.height}`,
         `visual ${vv ? Math.round(vv.width) + '×' + Math.round(vv.height) + ' top ' + Math.round(vv.offsetTop) : '-'}`,
-        `docEl ${document.documentElement.clientHeight}  --app-h ${document.documentElement.style.getPropertyValue('--app-h') || '-'}`,
+        `docEl ${document.documentElement.clientHeight}`,
         `safe T${cs.paddingTop} B${cs.paddingBottom}`,
         `phone ${r('.phone')}  tabbar ${r('.tabbar')}`,
         `ua ${root.navigator.userAgent.replace(/^.*?\((.*?)\).*?Version\/([\d.]+).*$/, '$1 · Safari $2')}`,
@@ -541,7 +525,6 @@
   }
 
   function init() {
-    fitIOSStandalone();
     bindLinks();
     renderStatus();
     renderHome();

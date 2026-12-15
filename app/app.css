@@ -18,10 +18,8 @@ body {
   background: var(--cream);
   overflow: hidden;
 }
-/* App aperta dalla Home su iPhone: iOS 26 accorcia la pagina dell'altezza della barra di stato
-   e lascia una fascia vuota in fondo. app.js misura lo schermo vero e lo mette in --app-h. */
-/* (disattivato finché non abbiamo le misure dall'iPhone: ritagliava il pulsante Ordina)
-html.ios-standalone .phone { bottom: auto; height: var(--app-h, 100%); } */
+/* App aperta dalla Home su iPhone: barra di stato nera opaca (index.html). Con quella trasparente
+   iOS 18 dava alla pagina 47 punti in meno e lasciava una fascia vuota sotto la barra delle schede. */
 
 @media (max-width: 440px) {
   /* Sotto la barra delle schede (zona della barra Home di iPhone) lo stesso bianco della barra */
