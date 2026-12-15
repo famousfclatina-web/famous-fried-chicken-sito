@@ -1,0 +1,74 @@
+/* Service worker della webapp Famous.
+   - Codice e dati del menu: prima la rete (così prezzi e disponibilità sono sempre quelli di oggi), cache se offline.
+   - Foto e font: prima la cache, poi la rete.
+   - Qromo e gli altri siti esterni non passano di qui: gli ordini vanno sempre in diretta. */
+const VERSION = 'famous-app-v1';
+const SHELL = [
+  './',
+  './index.html',
+  './app.css',
+  './app.js',
+  './app-config.js',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  '../assets/css/brand.css',
+  '../assets/js/menu-data.js',
+  '../assets/js/allergens-data.js',
+  '../assets/js/menu-logic.js',
+  '../assets/fonts/archivo-var.woff2',
+  '../assets/fonts/obviously-narrow-black.woff2',
+  '../assets/fonts/obviously-narrow-bold.woff2',
+  '../assets/fonts/retrofunk.woff2',
+  '../assets/img/brand/wordmark.png',
+  '../assets/img/brand/wordmark-white.png',
+  '../assets/img/brand/mascot.png',
+  '../assets/img/brand/tray-pattern.webp',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+function isStatic(url) {
+  return /\.(webp|png|jpg|jpeg|svg|woff2|pdf)$/i.test(url.pathname);
+}
+
+async function networkFirst(request) {
+  const cache = await caches.open(VERSION);
+  try {
+    const response = await fetch(request);
+    if (response.ok) cache.put(request, response.clone());
+    return response;
+  } catch (err) {
+    const cached = await cache.match(request, { ignoreSearch: true });
+    if (cached) return cached;
+    if (request.mode === 'navigate') return cache.match('./index.html');
+    throw err;
+  }
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(VERSION);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) cache.put(request, response.clone());
+  return response;
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return; // Qromo, Deliveroo, Maps: sempre dalla rete
+  event.respondWith(isStatic(url) ? cacheFirst(request) : networkFirst(request));
+});

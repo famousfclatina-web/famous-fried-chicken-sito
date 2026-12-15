@@ -7,6 +7,19 @@ Due siti statici (HTML, CSS e JavaScript, senza build) con la grafica del brand:
 | Sito vetrina | `index.html` | Hero con foto e logo, specialità, salse, più ordinati, chi siamo, servizi, dove siamo. Ogni "Ordina ora" porta al menu. |
 | Menu e ordini | `menu/index.html` | Lo stesso menu di Qromo (foto, prezzi, descrizioni, disponibilità, opzioni) con nuova grafica, carrello e invio dell'ordine. |
 
+## Webapp (`app/`)
+
+Webapp installabile in stile app fast food, su famousfriedchicken.it/app/: Home, Menu, **Ordina**, Offerte e Card.
+Lo studio delle app McDonald's e Burger King da cui nasce è in `app/STUDIO.md`.
+
+- **Ordini diretti**: la scheda Ordina apre Qromo dentro l'app (portale), carrello e pagamento sono quelli ufficiali di Qromo.
+  La consegna apre Deliveroo. Su iPhone c'è sempre "Apri l'ordine a schermo intero" se il pagamento nel riquadro non parte.
+- **Installazione**: su Android compare "Installa"; su iPhone una scheda spiega Condividi → Aggiungi alla schermata Home.
+- **Offline**: `app/sw.js` tiene in cache app, menu e foto; gli ordini passano sempre dalla rete.
+  Quando cambi i file dell'app, alza `VERSION` in `app/sw.js` così i telefoni scaricano la versione nuova.
+- **Testi, banner e offerte**: `app/app-config.js` (le offerte con `esempio: true` mostrano l'etichetta ESEMPIO).
+- Il menu è lo stesso del sito (`assets/js/menu-data.js`), quindi si aggiorna da solo con l'import da Qromo.
+
 ## Vederlo in locale
 
 ```bash

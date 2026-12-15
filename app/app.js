@@ -1,0 +1,501 @@
+/**
+ * App Famous: schede (Home, Menu, Ordina, Offerte, Card), foglio dal basso e portale ordini con Qromo.
+ * Dati: window.FFC_MENU (Qromo), window.FFC_ALLERGENS, window.FFC_APP (app-config.js). Logica: window.FFCLogic.
+ */
+(function (root) {
+  'use strict';
+
+  const M = root.FFC_MENU;
+  const A = root.FFC_ALLERGENS || { allergeni: [], prodotti: [] };
+  const C = root.FFC_APP;
+  const L = root.FFCLogic;
+  const esc = L.escapeHtml;
+  const ASSET_BASE = '../';
+  const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
+  const BANNER_EVERY_MS = 5000;
+  const PORTAL_SLOW_MS = 12000;
+
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+
+  const ICON = {
+    chili: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 7.2c3 .3 4.8 3 4.1 6.5-.9 4.4-5.7 8-12.1 8.6-1 .1-1.3-.9-.5-1.5 3.9-2.7 5.1-6 5.6-9.2.4-2.8 1.3-4.6 2.9-4.4z" fill="currentColor"/><path d="M15.4 7.3c-.1-1.8.9-3.4 2.8-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  };
+
+  // ---------- Utilità ----------
+
+  function asset(path) {
+    return path ? ASSET_BASE + path : ASSET_BASE + 'assets/img/brand/mascot.png';
+  }
+
+  function spice(level) {
+    if (!level) return '';
+    return `<span class="spice" role="img" aria-label="Piccante ${level} su 4">${ICON.chili.repeat(level)}</span>`;
+  }
+
+  function isVeg(item) {
+    return (item.tags || []).includes('vegetariano');
+  }
+
+  function allergensFor(item) {
+    const name = item.name.trim().toLowerCase();
+    const row = A.prodotti.find((p) => p.prodotto.trim().toLowerCase() === name);
+    if (!row) return null;
+    const names = new Map(A.allergeni.map((a) => [a.id, a.nome]));
+    return { list: row.allergeni.map((id) => names.get(id) || id), others: row.altri || [] };
+  }
+
+  function categoryOf(item) {
+    return M.categories.find((c) => c.items.some((i) => i.id === item.id));
+  }
+
+  // ---------- Stato aperto / chiuso ----------
+
+  function statusTexts() {
+    const s = L.openStatus(M.business.hours, L.romeNow(new Date()));
+    if (s.open) return { open: true, short: `Aperto · fino alle ${s.until}`, long: `Siamo aperti fino alle ${s.until}. Ordina ora e ritira quando vuoi.` };
+    if (!s.next) return { open: false, short: 'Chiuso', long: 'Al momento siamo chiusi.' };
+    const today = L.romeNow(new Date()).day === s.nextDay;
+    const when = today ? `oggi alle ${L.displayTime(s.next)}` : `${L.dayName(s.nextDay).toLowerCase()} alle ${L.displayTime(s.next)}`;
+    return { open: false, short: `Chiuso · apre ${today ? 'alle ' + L.displayTime(s.next) : L.dayName(s.nextDay).slice(0, 3).toLowerCase()}`, long: `Ora siamo chiusi: riapriamo ${when}. Puoi già sfogliare il menu.` };
+  }
+
+  function renderStatus() {
+    const s = statusTexts();
+    $$('[data-status]').forEach((el) => {
+      el.textContent = s.short;
+      el.classList.toggle('is-open', s.open);
+    });
+    $$('[data-status-long]').forEach((el) => { el.textContent = s.long; });
+  }
+
+  // ---------- Home ----------
+
+  function bannerAction(action) {
+    if (action === 'order') return '#/ordina';
+    if (action.startsWith('menu:')) return '#/menu/' + action.slice(5);
+    if (action.startsWith('tab:')) return '#/' + action.slice(4);
+    return action;
+  }
+
+  function renderBanners() {
+    const wrap = $('[data-banners]');
+    wrap.innerHTML = C.banners.map((b, i) => `
+      <a class="banner banner--${esc(b.tone)}" href="${esc(bannerAction(b.action))}" aria-label="${esc(b.title)}: ${esc(b.text)}" data-banner="${i}">
+        <img class="banner__img" src="${esc(b.image)}" alt="" ${i ? 'loading="lazy"' : ''} width="900" height="1200">
+        <div class="banner__text">
+          <p class="banner__kicker">${esc(b.kicker)}</p>
+          <p class="display banner__title">${esc(b.title)}</p>
+          <p class="script banner__script">${esc(b.script)}</p>
+          <p class="banner__sub">${esc(b.text)}</p>
+        </div>
+      </a>`).join('');
+    const dots = $('[data-banner-dots]');
+    dots.innerHTML = C.banners.map(() => '<i></i>').join('');
+
+    let current = 0;
+    const setDot = (i) => $$('i', dots).forEach((d, j) => d.classList.toggle('is-on', i === j));
+    setDot(0);
+    wrap.addEventListener('scroll', () => {
+      current = Math.round(wrap.scrollLeft / wrap.clientWidth);
+      setDot(current);
+    }, { passive: true });
+
+    // Avanza da solo, ma si ferma se l'utente tocca il carosello
+    let paused = false;
+    wrap.addEventListener('pointerdown', () => { paused = true; }, { once: true });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => {
+        if (paused || document.hidden || currentTab() !== 'home') return;
+        current = (current + 1) % C.banners.length;
+        wrap.scrollTo({ left: current * wrap.clientWidth, behavior: 'smooth' });
+      }, BANNER_EVERY_MS);
+    }
+  }
+
+  function miniCard(item) {
+    return `
+      <button class="mini" type="button" data-item="${item.id}">
+        <img src="${esc(asset(item.image))}" alt="" loading="lazy" width="320" height="320">
+        <span class="mini__name">${esc(item.name)}</span>
+        <span class="mini__price">${L.formatPrice(item.price)}</span>
+      </button>`;
+  }
+
+  function renderHome() {
+    renderBanners();
+    const best = M.bestSellers.map((id) => L.findItem(M, id)).filter(Boolean);
+    $('[data-bestsellers]').innerHTML = best.map(miniCard).join('');
+    $('[data-address]').textContent = M.business.address.full.replace(', Italia', '');
+    $('[data-hours]').innerHTML = L.hoursSummary(M.business.hours)
+      .map((h) => `<li><span>${esc(h.label)}</span><span>${esc(h.time)}</span></li>`).join('');
+  }
+
+  // ---------- Menu ----------
+
+  function itemRow(item) {
+    const out = item.available === false;
+    return `
+      <button class="item${out ? ' is-out' : ''}" type="button" data-item="${item.id}">
+        <span class="item__text">
+          <span class="item__name">${esc(item.name)} ${spice(item.spice)}</span>
+          ${item.description ? `<span class="item__desc">${esc(item.description)}</span>` : ''}
+          <span class="item__meta">
+            <span class="item__price">${L.formatPrice(item.price)}</span>
+            ${M.bestSellers.includes(item.id) ? '<span class="tag tag--star">★ Più ordinato</span>' : ''}
+            ${isVeg(item) ? '<span class="tag tag--veg">Vegetariano</span>' : ''}
+            ${out ? '<span class="tag tag--out">Esaurito</span>' : ''}
+          </span>
+        </span>
+        <span class="item__photo">
+          <img src="${esc(asset(item.image))}" alt="" loading="lazy" width="320" height="320">
+          <span class="item__plus">${ICON.plus}</span>
+        </span>
+      </button>`;
+  }
+
+  function renderMenu() {
+    $('[data-cats]').innerHTML = M.categories.map((c) => `
+      <a class="cat" href="#/menu/${esc(c.slug)}" data-cat="${esc(c.slug)}">${esc(c.name)}</a>`).join('');
+    $('[data-menu]').innerHTML = M.categories.map((c) => `
+      <section class="menu-sec" id="cat-${esc(c.slug)}" data-sec="${esc(c.slug)}">
+        <h2 class="display menu-sec__title">${esc(c.name)}</h2>
+        ${c.items.map(itemRow).join('')}
+      </section>`).join('');
+    $('[data-updated]').textContent = new Date(M.updatedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    // Chip della categoria visibile, come nelle app dei fast food
+    const chips = new Map($$('[data-cat]').map((a) => [a.dataset.cat, a]));
+    const spy = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e) => {
+        chips.forEach((a, slug) => a.classList.toggle('is-on', slug === e.target.dataset.sec));
+        const chip = chips.get(e.target.dataset.sec);
+        if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      });
+    }, { root: $('.screens'), rootMargin: '-35% 0px -60% 0px' });
+    $$('[data-sec]').forEach((s) => spy.observe(s));
+  }
+
+  function scrollToCategory(slug) {
+    const sec = document.getElementById('cat-' + slug);
+    if (!sec) return;
+    const screens = $('.screens');
+    const offset = $('[data-cats]').offsetHeight + 8;
+    screens.scrollTo({ top: sec.offsetTop - offset, behavior: 'smooth' });
+  }
+
+  // ---------- Foglio dal basso ----------
+
+  let lastFocus = null;
+
+  function openSheet(html) {
+    lastFocus = document.activeElement;
+    $('[data-sheet-body]').innerHTML = html;
+    const sheet = $('[data-sheet]');
+    sheet.hidden = false;
+    requestAnimationFrame(() => sheet.classList.add('is-open'));
+    $('.sheet__close').focus();
+  }
+
+  function closeSheet() {
+    const sheet = $('[data-sheet]');
+    if (sheet.hidden) return;
+    sheet.classList.remove('is-open');
+    setTimeout(() => { sheet.hidden = true; }, 220);
+    if (lastFocus) lastFocus.focus();
+  }
+
+  function itemSheet(item) {
+    const all = allergensFor(item);
+    const cat = categoryOf(item);
+    const options = (item.options || []).filter((g) => g.choices.length)
+      .map((g) => `<li><strong>${esc(g.name)}</strong> ${g.choices.slice(0, 6).map((c) => esc(c.name)).join(', ')}${g.choices.length > 6 ? '…' : ''}</li>`).join('');
+    openSheet(`
+      <div class="pd">
+        <img class="pd__img" src="${esc(asset(item.image))}" alt="${esc(item.name)}" width="640" height="640">
+        ${cat ? `<p class="kicker">${esc(cat.name)}</p>` : ''}
+        <h2 id="sheet-title" class="display pd__name">${esc(item.name)} ${spice(item.spice)}</h2>
+        ${item.description ? `<p class="pd__desc">${esc(item.description)}</p>` : ''}
+        <p class="pd__price">${L.formatPrice(item.price)}</p>
+        ${options ? `<div class="pd__box"><p class="pd__label">Puoi personalizzarlo</p><ul class="pd__opts" role="list">${options}</ul></div>` : ''}
+        <div class="pd__box">
+          <p class="pd__label">Allergeni</p>
+          ${all ? (all.list.length ? `<ul class="allergen-tags" role="list">${all.list.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : '<p>Nessun allergene.</p>') : '<p>Chiedi al personale.</p>'}
+          ${all && all.others.length ? `<p class="pd__small">Può contenere: ${all.others.map(esc).join(', ')}</p>` : ''}
+        </div>
+        ${item.available === false
+          ? '<p class="pd__out">Al momento è esaurito.</p>'
+          : '<button class="btn pd__cta" type="button" data-start-order="ritiro">Ordinalo ora</button>'}
+      </div>`);
+  }
+
+  function allergensSheet() {
+    const names = new Map(A.allergeni.map((a) => [a.id, a.nome]));
+    const groups = new Map();
+    A.prodotti.forEach((p) => {
+      if (!groups.has(p.categoria)) groups.set(p.categoria, []);
+      groups.get(p.categoria).push(p);
+    });
+    openSheet(`
+      <h2 id="sheet-title" class="display sheet__title">Info <span class="script">allergeni</span></h2>
+      ${[...groups].map(([cat, list]) => `
+        <h3 class="al-cat">${esc(cat)}</h3>
+        <ul class="al-list" role="list">
+          ${list.map((p) => `<li><span>${esc(p.prodotto)}</span><span>${p.allergeni.length ? p.allergeni.map((id) => esc(names.get(id) || id)).join(', ') : 'Nessuno'}</span></li>`).join('')}
+        </ul>`).join('')}
+      <p class="pd__small">${esc(A.fonte || '')}</p>`);
+  }
+
+  function offerSheet(offer) {
+    const cta = offer.cta ? `<a class="btn" href="${esc(C.links[offer.cta.link] || offer.cta.link)}" target="_blank" rel="noopener">${esc(offer.cta.label)}</a>` : '';
+    openSheet(`
+      <div class="pd">
+        <img class="pd__img pd__img--wide" src="${esc(offer.image)}" alt="" width="900" height="600">
+        ${offer.esempio ? '<p class="tag tag--demo">Esempio · da confermare</p>' : ''}
+        <h2 id="sheet-title" class="display pd__name">${esc(offer.title)}</h2>
+        <p class="pd__desc">${esc(offer.text)}</p>
+        ${offer.code ? `
+          <div class="coupon-code">
+            <p class="pd__label">Mostra in cassa</p>
+            <p class="coupon-code__value">${esc(offer.code)}</p>
+          </div>` : ''}
+        ${cta}
+        ${offer.code ? '<button class="btn btn--cream" type="button" data-start-order="ritiro">Usalo in un ordine</button>' : ''}
+      </div>`);
+  }
+
+  // ---------- Offerte ----------
+
+  function renderOffers() {
+    $('[data-offers]').innerHTML = C.offers.map((o) => `
+      <button class="offer" type="button" data-offer="${esc(o.id)}">
+        <span class="offer__img"><img src="${esc(o.image)}" alt="" loading="lazy" width="600" height="400"></span>
+        <span class="offer__body">
+          ${o.esempio ? '<span class="tag tag--demo">Esempio</span>' : ''}
+          <span class="offer__title">${esc(o.title)}</span>
+          <span class="offer__text">${esc(o.text)}</span>
+        </span>
+        <span class="offer__badge">${esc(o.badge)}</span>
+      </button>`).join('');
+  }
+
+  // ---------- Portale ordini (Qromo dentro l'app) ----------
+
+  let portalFrame = null;
+  let slowTimer = null;
+
+  function portalStarted() {
+    return Boolean(portalFrame);
+  }
+
+  function startOrder(mode) {
+    closeSheet();
+    if (mode === 'consegna') {
+      // Deliveroo non si lascia mostrare dentro un'altra pagina: si apre a parte
+      root.open(C.links.deliveroo, '_blank', 'noopener');
+      return;
+    }
+    showPortal();
+    if (location.hash !== '#/ordina') location.hash = '#/ordina';
+  }
+
+  function showPortal() {
+    const portal = $('[data-portal]');
+    $('[data-order-start]').hidden = true;
+    portal.hidden = false;
+    $('[data-portal-mode]').textContent = 'Ritiro in negozio';
+    if (!portalFrame) loadPortal();
+    $('[data-order-badge]').hidden = !portalFrame;
+  }
+
+  function showFallback(offline) {
+    $('[data-portal-loading]').hidden = true;
+    $('[data-portal-fallback]').hidden = false;
+    $('[data-fallback-title]').innerHTML = offline ? 'Sei <span class="script">offline</span>' : 'Il menu ci mette <span class="script">un po\'</span>';
+    $('[data-fallback-text]').textContent = offline
+      ? 'Per ordinare serve la connessione. Il menu lo puoi sfogliare anche così.'
+      : 'Se non vedi il menu, apri l\'ordine a schermo intero: carrello e pagamento sono gli stessi.';
+  }
+
+  function loadPortal() {
+    const box = $('.portal__frame');
+    if (portalFrame) portalFrame.remove();
+    portalFrame = null;
+    $('[data-portal-help]').hidden = !isIOS();
+    if (!root.navigator.onLine) {
+      showFallback(true);
+      return;
+    }
+    $('[data-portal-loading]').hidden = false;
+    $('[data-portal-fallback]').hidden = true;
+
+    portalFrame = document.createElement('iframe');
+    portalFrame.className = 'portal__iframe';
+    portalFrame.title = 'Ordine Famous Fried Chicken su Qromo';
+    portalFrame.allow = 'payment *; geolocation *; clipboard-write';
+    portalFrame.referrerPolicy = 'strict-origin-when-cross-origin';
+    portalFrame.src = C.links.orderUrl;
+    portalFrame.addEventListener('load', () => {
+      clearTimeout(slowTimer);
+      $('[data-portal-loading]').hidden = true;
+      $('[data-portal-fallback]').hidden = true;
+    });
+    box.appendChild(portalFrame);
+
+    clearTimeout(slowTimer);
+    slowTimer = setTimeout(() => showFallback(false), PORTAL_SLOW_MS);
+  }
+
+  function hidePortal() {
+    $('[data-portal]').hidden = true;
+    $('[data-order-start]').hidden = false;
+    renderResume();
+  }
+
+  // "Riprendi l'ordine" sulla scelta modalità, se il portale è già aperto
+  function renderResume() {
+    let btn = $('[data-resume]');
+    if (!portalStarted()) { if (btn) btn.remove(); return; }
+    if (btn) return;
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn--yellow resume';
+    btn.dataset.resume = '';
+    btn.textContent = 'Riprendi il tuo ordine';
+    $('.order-start__modes').before(btn);
+  }
+
+  // ---------- Installazione (webapp) ----------
+
+  const INSTALL_DISMISSED = 'ffc-install-dismissed';
+  let installPrompt = null;
+
+  function isStandalone() {
+    return matchMedia('(display-mode: standalone)').matches || root.navigator.standalone === true;
+  }
+
+  function isIOS() {
+    const ua = root.navigator.userAgent;
+    return /iPhone|iPad|iPod/.test(ua) || (ua.includes('Macintosh') && root.navigator.maxTouchPoints > 1);
+  }
+
+  function canInstall() {
+    return !isStandalone() && (Boolean(installPrompt) || isIOS());
+  }
+
+  function renderInstall() {
+    const dismissed = root.localStorage.getItem(INSTALL_DISMISSED) === '1';
+    $('[data-install]').hidden = !canInstall() || dismissed;
+    $('[data-install-row]').hidden = !canInstall();
+  }
+
+  async function install() {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === 'accepted') installPrompt = null;
+      renderInstall();
+      return;
+    }
+    // Safari su iPhone non ha un pulsante "Installa": si spiega come fare
+    openSheet(`
+      <h2 id="sheet-title" class="display sheet__title">Famous sulla <span class="script">Home</span></h2>
+      <ol class="ios-steps">
+        <li><span class="ios-steps__n">1</span><span>Tocca <strong>Condividi</strong>
+          <svg viewBox="0 0 24 24" aria-label="icona Condividi"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          nella barra di Safari.</span></li>
+        <li><span class="ios-steps__n">2</span><span>Scorri e scegli <strong>Aggiungi alla schermata Home</strong>.</span></li>
+        <li><span class="ios-steps__n">3</span><span>Tocca <strong>Aggiungi</strong>: trovi Famous tra le tue app.</span></li>
+      </ol>
+      <p class="pd__small">Funziona da Safari. Se hai aperto questa pagina da Instagram o WhatsApp, prima aprila in Safari.</p>`);
+  }
+
+  function setupInstall() {
+    root.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      installPrompt = e;
+      renderInstall();
+    });
+    root.addEventListener('appinstalled', () => { installPrompt = null; renderInstall(); });
+    renderInstall();
+  }
+
+  function registerServiceWorker() {
+    const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!('serviceWorker' in root.navigator) || !secure) return;
+    root.addEventListener('load', () => { root.navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+
+  // ---------- Navigazione ----------
+
+  function currentTab() {
+    const name = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home';
+    return TABS.includes(name) ? name : 'home';
+  }
+
+  function route() {
+    const parts = location.hash.replace(/^#\/?/, '').split('/');
+    const tab = currentTab();
+    $$('[data-screen]').forEach((s) => { s.hidden = s.dataset.screen !== tab; });
+    $$('[data-tab]').forEach((t) => {
+      const on = t.dataset.tab === tab;
+      t.classList.toggle('is-on', on);
+      if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    document.body.dataset.tab = tab;
+    const screens = $('.screens');
+    if (tab === 'menu' && parts[1]) {
+      requestAnimationFrame(() => scrollToCategory(parts[1]));
+    } else {
+      screens.scrollTop = 0;
+    }
+    closeSheet();
+  }
+
+  function bindLinks() {
+    const links = { ...C.links, maps: M.business.mapsUrl };
+    $$('[data-link]').forEach((a) => { a.href = links[a.dataset.link] || '#'; });
+    $$('[data-portal-external]').forEach((a) => { a.href = C.links.orderUrl; });
+    $('[data-company]').textContent = `${M.business.company} · P. IVA ${M.business.vat}`;
+  }
+
+  function bindEvents() {
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume]');
+      if (!t) return;
+      if (t.dataset.item) itemSheet(L.findItem(M, t.dataset.item));
+      else if (t.dataset.offer) offerSheet(C.offers.find((o) => o.id === t.dataset.offer));
+      else if (t.dataset.startOrder) startOrder(t.dataset.startOrder);
+      else if (t.hasAttribute('data-open-allergens')) allergensSheet();
+      else if (t.hasAttribute('data-sheet-close')) closeSheet();
+      else if (t.hasAttribute('data-portal-close')) hidePortal();
+      else if (t.hasAttribute('data-portal-reload')) loadPortal();
+      else if (t.hasAttribute('data-resume')) showPortal();
+    });
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-install-go]')) install();
+      if (e.target.closest('[data-install-dismiss]')) {
+        root.localStorage.setItem(INSTALL_DISMISSED, '1');
+        renderInstall();
+      }
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+    root.addEventListener('hashchange', route);
+    setInterval(renderStatus, 60000);
+  }
+
+  function init() {
+    bindLinks();
+    renderStatus();
+    renderHome();
+    renderMenu();
+    renderOffers();
+    bindEvents();
+    setupInstall();
+    registerServiceWorker();
+    route();
+  }
+
+  init();
+})(window);

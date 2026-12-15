@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>App | Famous Fried Chicken</title>
+  <meta name="description" content="L'app di Famous Fried Chicken Latina: menu, ordini, offerte e Famous Card.">
+  <meta name="theme-color" content="#aa191e">
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Famous">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/obviously-narrow-black.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/brand.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="phone" id="app">
+    <header class="topbar">
+      <span class="status-dot" data-status>…</span>
+      <a class="topbar__logo" href="#/home" aria-label="Famous Fried Chicken, Home">
+        <img src="../assets/img/brand/wordmark.png" alt="" width="900" height="357">
+      </a>
+      <a class="topbar__map" data-link="maps" target="_blank" rel="noopener" aria-label="Indicazioni per il locale">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>
+      </a>
+    </header>
+
+    <main class="screens">
+      <!-- HOME -->
+      <section class="screen" data-screen="home" aria-label="Home">
+        <div class="hello">
+          <p class="kicker">Latina · Via G. Oberdan 35/37</p>
+          <h1 class="display hello__title">Che fame <span class="script">hai</span> oggi?</h1>
+        </div>
+
+        <div class="install" data-install hidden>
+          <img src="icons/icon-192.png" alt="" width="48" height="48">
+          <div class="install__text">
+            <strong>Famous sul telefono</strong>
+            <span>Aggiungila alla Home.</span>
+          </div>
+          <button class="btn btn--small btn--yellow" type="button" data-install-go>Installa</button>
+          <button class="install__x" type="button" data-install-dismiss aria-label="Non ora">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="banners" data-banners aria-roledescription="carosello"></div>
+        <div class="banner-dots" data-banner-dots aria-hidden="true"></div>
+
+        <section class="block order-quick" aria-labelledby="quick-title">
+          <h2 id="quick-title" class="block__title display">Ordina <span class="script">ora</span></h2>
+          <div class="mode-grid">
+            <button class="mode-card mode-card--red" type="button" data-start-order="ritiro">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 18h28l-2.5 22a2 2 0 01-2 1.8H14.5a2 2 0 01-2-1.8z" fill="currentColor" opacity=".18"/><path d="M10 18h28l-2.5 22a2 2 0 01-2 1.8H14.5a2 2 0 01-2-1.8zM17 18v-4a7 7 0 0114 0v4" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+              <strong>Ritiro</strong>
+              <span>Ordina e paga, poi passa a prenderlo</span>
+            </button>
+            <button class="mode-card mode-card--teal" type="button" data-start-order="consegna">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="13" cy="35" r="5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="36" cy="35" r="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18 35h13l4-12h-9l-3 6H10M28 23l-2-6h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <strong>Consegna</strong>
+              <span>A casa tua con Deliveroo</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="best-title">
+          <div class="block__head">
+            <h2 id="best-title" class="block__title display">I più <span class="script">ordinati</span></h2>
+            <a class="block__more" href="#/menu">Tutto il menu</a>
+          </div>
+          <div class="hscroll" data-bestsellers></div>
+        </section>
+
+        <a class="card-teaser" href="#/card">
+          <img class="card-teaser__logo" src="../assets/img/brand/wordmark-white.png" alt="" width="900" height="357">
+          <div>
+            <p class="card-teaser__kicker">Famous Card</p>
+            <p class="card-teaser__title">Il tuo pollo, la tua card.</p>
+            <p class="card-teaser__text">Aggiungila al Wallet e mostrala in cassa.</p>
+          </div>
+          <svg class="card-teaser__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+
+        <section class="block where" aria-labelledby="where-title">
+          <h2 id="where-title" class="block__title display">Dove <span class="script">siamo</span></h2>
+          <div class="where__card">
+            <img src="../assets/img/photos/insegna.webp" alt="L'insegna di Famous Fried Chicken in Via Oberdan" loading="lazy" width="900" height="600">
+            <div class="where__body">
+              <p class="where__addr" data-address></p>
+              <ul class="hours" data-hours role="list"></ul>
+              <a class="btn btn--small btn--yellow" data-link="maps" target="_blank" rel="noopener">Portami lì</a>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- MENU -->
+      <section class="screen" data-screen="menu" aria-label="Menu" hidden>
+        <div class="screen-head">
+          <h1 class="display screen-head__title">Il <span class="script">menu</span></h1>
+          <button class="chip-link" type="button" data-open-allergens>Info allergeni</button>
+        </div>
+        <nav class="cats" aria-label="Categorie" data-cats></nav>
+        <div class="menu-list" data-menu></div>
+        <p class="fineprint">Prezzi e disponibilità aggiornati da Qromo il <span data-updated></span>.</p>
+      </section>
+
+      <!-- ORDINA: scelta modalità, poi portale con Qromo dentro l'app -->
+      <section class="screen screen--order" data-screen="ordina" aria-label="Ordina" hidden>
+        <div class="order-start" data-order-start>
+          <div class="order-start__hero tray-pattern">
+            <p class="kicker">Ordina da Famous</p>
+            <h1 class="display order-start__title">Come lo <span class="script">vuoi?</span></h1>
+            <p class="order-start__status" data-status-long></p>
+          </div>
+          <div class="order-start__modes">
+            <button class="mode-row" type="button" data-start-order="ritiro">
+              <span class="mode-row__icon mode-row__icon--red">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 18h28l-2.5 22a2 2 0 01-2 1.8H14.5a2 2 0 01-2-1.8zM17 18v-4a7 7 0 0114 0v4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="mode-row__text"><strong>Ritiro in negozio</strong><span>Scegli, paga online e ritira in Via Oberdan. Niente fila.</span></span>
+              <svg class="mode-row__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="mode-row" type="button" data-start-order="consegna">
+              <span class="mode-row__icon mode-row__icon--teal">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="13" cy="35" r="5" fill="none" stroke="currentColor" stroke-width="3.4"/><circle cx="36" cy="35" r="5" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M18 35h13l4-12h-9l-3 6H10M28 23l-2-6h-5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="mode-row__text"><strong>Consegna a domicilio</strong><span>Ti portiamo il pollo a casa con Deliveroo.</span></span>
+              <svg class="mode-row__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <ul class="order-start__notes" role="list">
+            <li>Pagamento sicuro online con carta, Apple Pay o Google Pay.</li>
+            <li>Il carrello resta salvato anche se cambi scheda.</li>
+          </ul>
+        </div>
+
+        <div class="portal" data-portal hidden>
+          <div class="portal__bar">
+            <button class="portal__btn" type="button" data-portal-close aria-label="Chiudi l'ordine">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="portal__title">
+              <span class="portal__mode" data-portal-mode>Ritiro</span>
+              <span class="portal__host">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+                Ordine sicuro con Qromo
+              </span>
+            </div>
+            <button class="portal__btn" type="button" data-portal-reload aria-label="Ricarica">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <a class="portal__btn" data-portal-external target="_blank" rel="noopener" aria-label="Apri nel browser">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+          <div class="portal__frame">
+            <div class="portal__loading" data-portal-loading>
+              <img src="../assets/img/brand/mascot.png" alt="" width="120" height="120">
+              <p class="display">Scaldiamo <span class="script">l'olio…</span></p>
+            </div>
+            <div class="portal__fallback" data-portal-fallback hidden>
+              <p class="display" data-fallback-title>Il menu ci mette <span class="script">un po'</span></p>
+              <p data-fallback-text>Se non vedi il menu, apri l'ordine a schermo intero: carrello e pagamento sono gli stessi.</p>
+              <a class="btn" data-portal-external target="_blank" rel="noopener">Apri l'ordine</a>
+              <button class="chip-link" type="button" data-portal-reload>Riprova</button>
+            </div>
+          </div>
+          <a class="portal__help" data-portal-external data-portal-help target="_blank" rel="noopener" hidden>
+            Il pagamento non parte? <strong>Apri l'ordine a schermo intero</strong>
+          </a>
+        </div>
+      </section>
+
+      <!-- OFFERTE -->
+      <section class="screen" data-screen="offerte" aria-label="Offerte" hidden>
+        <div class="screen-head">
+          <h1 class="display screen-head__title">Le <span class="script">offerte</span></h1>
+        </div>
+        <p class="screen-lead">Tocca un'offerta e mostra il codice in cassa, oppure scrivilo nelle note dell'ordine.</p>
+        <div class="offers" data-offers></div>
+      </section>
+
+      <!-- CARD / ACCOUNT -->
+      <section class="screen" data-screen="card" aria-label="Famous Card" hidden>
+        <div class="screen-head">
+          <h1 class="display screen-head__title">La tua <span class="script">card</span></h1>
+        </div>
+        <div class="fcard">
+          <div class="fcard__top">
+            <span>Star membership</span>
+            <img src="../assets/img/brand/wordmark-white.png" alt="Famous Fried Chicken" width="900" height="357">
+          </div>
+          <p class="fcard__script script">Famous Card</p>
+          <p class="fcard__text">Mettila nel Wallet di iPhone o Android e mostrala in cassa a ogni visita.</p>
+        </div>
+        <div class="stack">
+          <a class="btn" data-link="famousCard" target="_blank" rel="noopener">Ottieni la Famous Card</a>
+          <a class="btn btn--cream" data-link="studentCard" target="_blank" rel="noopener">Sei studente? Student Card −20%</a>
+        </div>
+
+        <ul class="list" role="list">
+          <li data-install-row hidden><button type="button" data-install-go>Installa l'app sul telefono</button></li>
+          <li><button type="button" data-open-allergens>Allergeni prodotto per prodotto</button></li>
+          <li><a data-link="allergeniPdf" target="_blank" rel="noopener">Foglio allergeni (PDF)</a></li>
+          <li><a data-link="maps" target="_blank" rel="noopener">Indicazioni per il locale</a></li>
+          <li><a data-link="instagram" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a data-link="tiktok" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a data-link="lavoraConNoi" target="_blank" rel="noopener">Lavora con noi</a></li>
+          <li><a data-link="apriIlTuoFamous" target="_blank" rel="noopener">Apri il tuo Famous</a></li>
+          <li><a data-link="privacy" target="_blank" rel="noopener">Privacy</a></li>
+        </ul>
+        <p class="fineprint" data-company></p>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Sezioni dell'app">
+      <a class="tab" href="#/home" data-tab="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+        <span>Home</span>
+      </a>
+      <a class="tab" href="#/menu" data-tab="menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span>Menu</span>
+      </a>
+      <a class="tab tab--order" href="#/ordina" data-tab="ordina">
+        <span class="tab--order__bubble">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.4 11.2a1 1 0 01-1 .8H7.4a1 1 0 01-1-.8zM9 8V6a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+          <i class="tab__badge" data-order-badge hidden></i>
+        </span>
+        <span>Ordina</span>
+      </a>
+      <a class="tab" href="#/offerte" data-tab="offerte">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V6a1 1 0 011-1h16a1 1 0 011 1v3a3 3 0 000 6v3a1 1 0 01-1 1H4a1 1 0 01-1-1v-3a3 3 0 000-6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 5v14" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2.4"/></svg>
+        <span>Offerte</span>
+      </a>
+      <a class="tab" href="#/card" data-tab="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2.2"/><path d="M7 15h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span>Card</span>
+      </a>
+    </nav>
+
+    <!-- Foglio dal basso: dettaglio prodotto, allergeni, codice offerta -->
+    <div class="sheet" data-sheet hidden>
+      <div class="sheet__scrim" data-sheet-close></div>
+      <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <button class="sheet__close" type="button" data-sheet-close aria-label="Chiudi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="sheet__body" data-sheet-body></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/menu-data.js"></script>
+  <script src="../assets/js/allergens-data.js"></script>
+  <script src="../assets/js/menu-logic.js"></script>
+  <script src="app-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
