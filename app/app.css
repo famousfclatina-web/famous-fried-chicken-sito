@@ -20,7 +20,8 @@ body {
 }
 /* App aperta dalla Home su iPhone: iOS 26 accorcia la pagina dell'altezza della barra di stato
    e lascia una fascia vuota in fondo. app.js misura lo schermo vero e lo mette in --app-h. */
-html.ios-standalone .phone { bottom: auto; height: var(--app-h, 100%); }
+/* (disattivato finché non abbiamo le misure dall'iPhone: ritagliava il pulsante Ordina)
+html.ios-standalone .phone { bottom: auto; height: var(--app-h, 100%); } */
 
 @media (max-width: 440px) {
   /* Sotto la barra delle schede (zona della barra Home di iPhone) lo stesso bianco della barra */
@@ -409,3 +410,11 @@ body[data-tab="ordina"] .screens { overflow: hidden; padding-bottom: 0; }
   font-size: 0.78rem; text-decoration: none;
 }
 .portal__help strong { color: var(--red); }
+
+/* Diagnostica nascosta (5 tocchi sul box APERTO/CHIUSO) */
+.debug-box {
+  position: fixed; left: 8px; right: 8px; top: 40%; z-index: 99;
+  margin: 0; padding: 12px; border-radius: 12px;
+  background: rgba(0, 0, 0, 0.85); color: #7CFC9A;
+  font: 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap;
+}
