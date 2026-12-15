@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '16';
+  const BUILD = '17';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -55,11 +55,13 @@
 
   function statusTexts() {
     const s = L.openStatus(M.business.hours, L.romeNow(new Date()));
-    if (s.open) return { open: true, short: `Aperto · fino alle ${s.until}`, long: `Siamo aperti fino alle ${s.until}. Ordina ora e ritira quando vuoi.` };
-    if (!s.next) return { open: false, short: 'Chiuso', long: 'Al momento siamo chiusi.' };
+    if (s.open) return { open: true, short: tr('Aperto · fino alle {t}', { t: s.until }), long: tr('Siamo aperti fino alle {t}. Ordina ora e ritira quando vuoi.', { t: s.until }) };
+    if (!s.next) return { open: false, short: tr('Chiuso'), long: tr('Al momento siamo chiusi.') };
     const today = L.romeNow(new Date()).day === s.nextDay;
-    const when = today ? `oggi alle ${L.displayTime(s.next)}` : `${L.dayName(s.nextDay).toLowerCase()} alle ${L.displayTime(s.next)}`;
-    return { open: false, short: `Chiuso · apre ${today ? 'alle ' + L.displayTime(s.next) : L.dayName(s.nextDay).slice(0, 3).toLowerCase()}`, long: `Ora siamo chiusi: riapriamo ${when}. Puoi già sfogliare il menu.` };
+    const t = L.displayTime(s.next);
+    const day = tr(L.dayName(s.nextDay)).toLowerCase();
+    const when = today ? tr('oggi alle {t}', { t }) : tr('{day} alle {t}', { day, t });
+    return { open: false, short: today ? tr('Chiuso · apre alle {t}', { t }) : tr('Chiuso · apre {day}', { day: day.slice(0, 3) }), long: tr('Ora siamo chiusi: riapriamo {when}. Puoi già sfogliare il menu.', { when }) };
   }
 
   function renderStatus() {
@@ -191,6 +193,75 @@
 
   // Foglio dal basso: si mostra, il browser lo disegna fuori schermo, POI parte l'animazione (niente scatti).
   let sheetTimer = 0;
+  // ---------- Lingue (come il sito delle carte: italiano, inglese, spagnolo, francese, tedesco)
+  // I testi sono scritti in italiano; i18n.js ha le traduzioni (chiave = testo italiano).
+  // I titoli con la parte in corsivo si traducono interi (chiave = HTML del titolo).
+  const I18N = root.FFC_I18N || { langs: { it: 'Italiano' }, flags: { it: '🇮🇹' }, dict: {} };
+  const LANG_KEY = 'famous.lingua';
+  function lang() {
+    let saved = null;
+    try { saved = root.localStorage.getItem(LANG_KEY); } catch (e) { /* niente */ }
+    if (saved && I18N.langs[saved]) return saved;
+    const nav = (root.navigator.languages || [root.navigator.language || 'it'])
+      .map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => I18N.langs[l]);
+    return nav || 'it';
+  }
+  const LANG = lang();
+  const DICT = (I18N.dict && I18N.dict[LANG]) || null;
+  const dateLocale = () => ({ it: 'it-IT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE' })[LANG] || 'it-IT';
+  function tr(s, vars) {
+    let out = (DICT && DICT[s]) || s;
+    if (vars) out = out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+    return out;
+  }
+  const norm = (h) => h.replace(/\s+/g, ' ').trim();
+  const ATTRS = ['aria-label', 'placeholder', 'title'];
+  function translateTree(node) {
+    if (!DICT || !node) return;
+    if (node.nodeType === 3) {
+      const key = node.data.trim();
+      if (key && DICT[key]) node.data = node.data.replace(key, DICT[key]);
+      else if (key.includes(', ')) {                      // elenchi (es. allergeni): si traduce parola per parola
+        const parts = key.split(', ');
+        if (parts.every((x) => DICT[x])) node.data = node.data.replace(key, parts.map((x) => DICT[x]).join(', '));
+      }
+      return;
+    }
+    if (node.nodeType !== 1 || node.matches('script,style,svg,iframe,textarea')) return;
+    if (node.children.length && node.querySelector(':scope > .script')) {     // titolo con il corsivo: si traduce intero
+      const html = DICT[norm(node.innerHTML)];
+      if (html) { node.innerHTML = html; return; }
+    }
+    ATTRS.forEach((a) => {
+      const v = node.getAttribute(a);
+      if (v && DICT[v.trim()]) node.setAttribute(a, DICT[v.trim()]);
+    });
+    node.childNodes.forEach(translateTree);
+  }
+  function startTranslating() {
+    document.documentElement.lang = LANG;
+    if (!DICT) return;
+    translateTree(document.body);
+    new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach(translateTree)))
+      .observe(document.body, { childList: true, subtree: true });
+  }
+  function langSheet() {
+    openSheet(`
+      <div class="lang-sheet">
+        <h2 id="sheet-title" class="display sheet__title">${tr('Lingua')}</h2>
+        <ul class="lang-list" role="list">
+          ${Object.keys(I18N.langs).map((l) => `
+            <li><button type="button" class="lang-opt${l === LANG ? ' is-on' : ''}" data-set-lang="${l}">
+              <span aria-hidden="true">${I18N.flags[l] || ''}</span> ${esc(I18N.langs[l])}</button></li>`).join('')}
+        </ul>
+      </div>`);
+  }
+  function setLang(l) {
+    if (!I18N.langs[l]) return;
+    try { root.localStorage.setItem(LANG_KEY, l); } catch (e) { /* niente */ }
+    root.location.reload();
+  }
+
   function openSheet(html, opts = {}) {
     const sheet = $('[data-sheet]');
     const body = $('[data-sheet-body]');
@@ -307,7 +378,7 @@
     return { ...o, image: asset(item.image), full, off: full ? Math.round((1 - o.price / full) * 100) : 0 };
   }
 
-  const waitText = (min) => (min >= 60 ? `tra ${Math.floor(min / 60)} h ${min % 60} min` : `tra ${min} min`);
+  const waitText = (min) => (min >= 60 ? tr('tra {h} h {m} min', { h: Math.floor(min / 60), m: min % 60 }) : tr('tra {m} min', { m: min }));
   let offersKey = '';
 
   function renderOffers() {
@@ -337,15 +408,15 @@
       html = `
       <div class="deal-wait">
         <p class="deal-wait__clock">${esc(st.hour)}</p>
-        <p class="deal-wait__title">L'offerta di oggi esce alle ${esc(st.hour)}</p>
-        <p class="deal-wait__text">Torna qui ${waitText(st.wait)}: ogni giorno un prezzo da urlo, solo per quel giorno.</p>
+        <p class="deal-wait__title">${tr("L'offerta di oggi esce alle {t}", { t: esc(st.hour) })}</p>
+        <p class="deal-wait__text">${tr('Torna qui {wait}: ogni giorno un prezzo da urlo, solo per quel giorno.', { wait: waitText(st.wait) })}</p>
       </div>`;
     } else if (st.kind === 'before') {
       html = `
       <div class="deal-wait">
         <p class="deal-wait__clock">${st.startDay}/${F.month}</p>
-        <p class="deal-wait__title">I Famous Days partono il ${st.startDay} dicembre</p>
-        <p class="deal-wait__text">Ogni giorno alle ${esc(F.hour)} una nuova offerta, solo per quel giorno.</p>
+        <p class="deal-wait__title">${tr('I Famous Days partono il {d} dicembre', { d: st.startDay })}</p>
+        <p class="deal-wait__text">${tr('Ogni giorno alle {t} una nuova offerta, solo per quel giorno.', { t: esc(F.hour) })}</p>
       </div>`;
     } else {
       html = `
@@ -355,6 +426,7 @@
         <p class="deal-wait__text">Tieni la Famous Card nel Wallet: le prossime offerte arrivano lì con una notifica.</p>
       </div>`;
     }
+    html += calendarHtml(st);
     html += `
       <div class="deal-how">
         <p class="deal-how__title">Come si usa</p>
@@ -392,7 +464,7 @@
       box.innerHTML = `
         <a class="today__soon" href="#/offerte">
           <span class="today__clock">${esc(st.hour)}</span>
-          <span><b>L'offerta di oggi esce alle ${esc(st.hour)}</b><small>Famous Days · ${waitText(st.wait)}</small></span>
+          <span><b>${tr("L'offerta di oggi esce alle {t}", { t: esc(st.hour) })}</b><small>Famous Days · ${waitText(st.wait)}</small></span>
         </a>`;
       box.hidden = false;
     } else {
@@ -405,6 +477,38 @@
   function markOfferSeen() {
     try { localStorage.setItem(SEEN_KEY, todayKey()); } catch (e) { /* modalità privata */ }
     $('[data-offer-badge]').hidden = true;
+  }
+
+  // Calendario a caselle (come l'Avvento di McDonald's): giorni passati aperti, oggi in evidenza, futuri chiusi
+  function calendarHtml(st) {
+    const F = C.famousDays;
+    const now = romeClock();
+    const ym = now.y * 100 + now.m; const fym = F.year * 100 + F.month;
+    const cells = F.days.map((o) => {
+      let state;
+      if (ym > fym || (ym === fym && now.d > o.day)) state = 'past';
+      else if (ym === fym && now.d === o.day) state = st.kind === 'live' ? 'today' : 'soon';
+      else state = 'closed';
+      if (state === 'closed' || state === 'soon') {
+        const hour = (F.specialHour && F.specialHour[o.day]) || F.hour;
+        return `<li class="cal__cell cal__cell--${state}" title="${tr('Si apre il {d} dicembre alle {t}', { d: o.day, t: hour })}">
+          <span class="cal__num">${o.day}</span>${state === 'soon' ? `<span class="cal__hour">${esc(hour)}</span>` : ''}</li>`;
+      }
+      const d = dealData(o);
+      return `<li class="cal__cell cal__cell--${state}"${state === 'today' ? ' data-offer="today" role="button" tabindex="0"' : ''}>
+        <span class="cal__day">${o.day}/${F.month}</span>
+        <img src="${esc(d.image)}" alt="" loading="lazy" width="120" height="120">
+        <span class="cal__name">${esc(o.title)}</span>
+        <span class="cal__price">${L.formatPrice(o.price)}</span>
+        ${state === 'today' ? '<span class="cal__flag">Oggi</span>' : ''}
+      </li>`;
+    }).join('');
+    return `
+      <section class="cal" aria-labelledby="cal-title">
+        <h2 id="cal-title" class="display cal__title">Il <span class="script">calendario</span></h2>
+        <p class="cal__lead">${tr('Una casella al giorno: si apre alle {t}.', { t: esc(F.hour) })}</p>
+        <ol class="cal__grid" role="list">${cells}</ol>
+      </section>`;
   }
 
   function offerSheet() {
@@ -423,7 +527,7 @@
           <p class="deal-code__value deal-code__value--small">Mostra la card in cassa</p>
           <p class="deal-code__valid">Fai scansionare la Famous Card o la Student Card. ${esc(C.famousDays.rule)}</p>
         </div>
-        <a class="btn" data-link="famousCard" href="${esc(C.links.famousCard)}" target="_blank" rel="noopener">Apri o prendi la Famous Card</a>
+        <a class="btn" data-card-frame="fidelity" href="${esc(C.links.famousCard)}">Apri o prendi la Famous Card</a>
       </div>`);
   }
 
@@ -539,6 +643,7 @@
     }));
     renderCards();
     renderHello();
+    renderRating();
   }
 
   const itDate = (iso) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('/') : iso || '');
@@ -557,7 +662,7 @@
   function liveCard(kind, d) {
     const famous = kind === 'fidelity';
     return `
-      <div class="wcard wcard--${famous ? 'famous' : 'student'} wcard--live" data-wcard="${kind}" data-show-qr="${kind}" role="button" tabindex="0" aria-label="Mostra il QR della ${KIND_LABEL[kind]}">
+      <div class="wcard wcard--${famous ? 'famous' : 'student'} wcard--live" data-wcard="${kind}" data-show-qr="${kind}" role="button" tabindex="0" aria-label="${tr('Mostra il QR della {card}', { card: KIND_LABEL[kind] })}">
         <span class="wcard__head">
           <img class="wcard__lockup" src="img/card-lockup-${famous ? 'famous' : 'student'}.png" alt="${KIND_LABEL[kind]}" width="640" height="200">
           <span class="wcard__field">${famous
@@ -588,22 +693,25 @@
     if (f) {
       const pts = Number(f.points || 0);
       const next = f.nextPoints ? Math.min(100, Math.round((pts / f.nextPoints) * 100)) : 100;
+      const nr = (f.rewards || []).find((r) => !r.ready);
+      const nextTxt = nr ? `🔥 ${tr('Ti mancano {n} punti per: {name}', { n: nr.missing, name: `${rewardEmoji(nr.name)} ${tr(nr.name)}` })}` : '';
       html += `
         <section class="rewards" aria-labelledby="rewards-title">
           <div class="rewards__head">
             <h2 id="rewards-title" class="display rewards__title">I tuoi <span class="script">premi</span></h2>
-            <span class="rewards__pts"><b>${pts}</b> punti</span>
+            <span class="rewards__pts"><b>${pts}</b> ${tr('punti')}</span>
           </div>
-          ${f.nextReward ? `<div class="rewards__next"><p>${esc(f.nextReward)}</p><span class="bar"><i style="width:${next}%"></i></span></div>` : ''}
+          ${nextTxt ? `<div class="rewards__next"><p>${esc(nextTxt)}</p><span class="bar"><i style="width:${next}%"></i></span></div>` : ''}
           <ul class="rewards__list" role="list">
             ${(f.rewards || []).map((r) => `
               <li class="reward${r.ready ? ' is-ready' : ''}">
                 <span class="reward__icon" aria-hidden="true">${rewardEmoji(r.name)}</span>
-                <span class="reward__text"><b>${esc(r.name)}</b><small>${r.points} punti</small></span>
-                <span class="reward__state">${r.ready ? 'Pronto: riscattalo in cassa' : `Mancano ${r.missing} punti`}</span>
+                <span class="reward__text"><b>${esc(r.name)}</b><small>${tr('{n} punti', { n: r.points })}</small></span>
+                <span class="reward__state">${r.ready ? tr('Pronto: riscattalo in cassa') : tr('Mancano {n} punti', { n: r.missing })}</span>
               </li>`).join('')}
           </ul>
           ${f.message ? `<div class="card-msg"><p class="card-msg__label">Comunicazioni</p><p>${esc(f.message)}</p></div>` : ''}
+          ${historyHtml(f.history)}
         </section>`;
     }
     if (st) {
@@ -621,7 +729,7 @@
     }
     if (f || st) {
       html += `<p class="card-extra__links">${Object.keys(all).map((k) => `
-        <button type="button" data-unlink-card="${k}">Scollega la ${KIND_LABEL[k]}</button>`).join(' · ')}</p>`;
+        <button type="button" data-unlink-card="${k}">${tr('Scollega la {card}', { card: KIND_LABEL[k] })}</button>`).join(' · ')}</p>`;
     }
     $('[data-card-extra]').innerHTML = html;
     const missing = ['fidelity', 'student'].filter((k) => !all[k]);
@@ -629,7 +737,110 @@
     btn.hidden = !missing.length;
     btn.innerHTML = missing.length === 2
       ? "<strong>Hai già la card?</strong> Collegala all'app per vedere punti, premi e QR"
-      : `<strong>Hai anche la ${KIND_LABEL[missing[0]]}?</strong> Collegala all'app`;
+      : `<strong>${tr('Hai anche la {card}?', { card: KIND_LABEL[missing[0]] })}</strong> ${tr("Collegala all'app")}`;
+  }
+
+  // ---------- Storico dei punti (movimenti, come il retro della carta)
+  function historyHtml(list) {
+    if (!list || !list.length) return '';
+    const row = (h) => {
+      const d = new Date(String(h.at).replace(' ', 'T'));
+      const when = isNaN(d) ? '' : d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
+      return `<li class="hist__row"><span class="hist__text"><b>${esc(h.reason || tr('Movimento punti'))}</b><small>${esc(when)}</small></span>
+        <span class="hist__pts${h.delta < 0 ? ' is-minus' : ''}">${h.delta > 0 ? '+' : ''}${h.delta}</span></li>`;
+    };
+    return `
+      <details class="hist">
+        <summary>${tr('Storico dei punti')} <small>(${list.length})</small></summary>
+        <ul class="hist__list" role="list">${list.map(row).join('')}</ul>
+      </details>`;
+  }
+
+  // ---------- Iscrizione alla carta dentro l'app (la pagina della carta in un box, come l'ordine Qromo)
+  const cardOrigin = () => { try { return new URL(C.links.cardApi).origin; } catch (e) { return ''; } };
+  function cardFrameSheet(kind) {
+    const url = new URL(C.links[kind === 'student' ? 'studentCard' : 'famousCard']);
+    url.searchParams.set('lang', lang());
+    openSheet(`
+      <div class="cardframe">
+        <h2 id="sheet-title" class="display sheet__title">${KIND_LABEL[kind]}</h2>
+        <p class="cardframe__done" data-frame-done hidden></p>
+        <iframe class="cardframe__iframe" src="${esc(url.href)}" title="${esc(KIND_LABEL[kind])}" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>`, { tall: true });
+  }
+
+  // La pagina della carta, finita l'iscrizione (o il recupero), avvisa l'app: la carta si collega da sola
+  root.addEventListener('message', async (e) => {
+    if (e.origin !== cardOrigin() || !e.data || e.data.type !== 'famous-card') return;
+    const code = String(e.data.code || '').toUpperCase();
+    if (!/^[A-Z0-9]{4,16}$/.test(code)) return;
+    if (Object.values(myCards()).some((c) => c.code === code)) return;
+    try {
+      const card = await api(`/carta/${encodeURIComponent(code)}`);
+      saveCard(card);
+      renderCards(); renderHello(); renderRating(); syncPush();
+      const done = $('[data-frame-done]');
+      if (done) { done.hidden = false; done.textContent = tr("Fatto! La carta è collegata all'app: la trovi nella scheda Card."); }
+    } catch (err) { /* resta la pagina della carta: si può collegare a mano */ }
+  });
+
+  // ---------- Valutazione dopo la visita (come la pagina feedback della carta)
+  const RATED_KEY = 'famous.valutate';
+  function ratingTarget() {
+    const all = myCards();
+    const c = [all.fidelity, all.student].filter(Boolean).sort((a, b) => ((b.data.lastVisit || '') > (a.data.lastVisit || '') ? 1 : -1))[0];
+    if (!c || !c.data.lastVisit) return null;
+    const visit = c.data.lastVisit;
+    if (c.data.lastRating && c.data.lastRating >= visit) return null;
+    if ((store.get(RATED_KEY) || []).includes(visit)) return null;
+    if (Date.now() - new Date(String(visit).replace(' ', 'T')).getTime() > 4 * 864e5) return null;       // vale per 4 giorni
+    return { code: c.code, visit, review: c.data.reviewUrl };
+  }
+  function renderRating() {
+    const tgt = ratingTarget();
+    $$('[data-rating-box]').forEach((box) => {
+      box.hidden = !tgt;
+      if (!tgt) { box.innerHTML = ''; return; }
+      box.innerHTML = `
+        <p class="rate__title">${tr("Com'è andata la tua ultima visita?")}</p>
+        <div class="rate__stars" role="group" aria-label="${tr('Valutazione')}">
+          ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="rate__star" data-rate="${n}" aria-label="${n}/5">★</button>`).join('')}
+        </div>
+        <button class="rate__later" type="button" data-rate-skip>${tr('Non ora')}</button>`;
+    });
+  }
+  function skipRating() { const t = ratingTarget(); if (t) markRated(t.visit); renderRating(); }
+  function markRated(visit) { const v = store.get(RATED_KEY) || []; v.push(visit); store.set(RATED_KEY, v.slice(-20)); }
+  async function sendRating(n, comment) {
+    const tgt = ratingTarget();
+    if (!tgt) return;
+    try {
+      await api('/valutazione', { method: 'POST', body: JSON.stringify({ code: tgt.code, rating: n, comment: comment || '' }) });
+    } catch (e) { return; }
+    markRated(tgt.visit);
+    renderRating();
+    if (n >= 4) {
+      openSheet(`
+        <div class="rate-sheet">
+          <p class="rate-sheet__stars" aria-hidden="true">${'★'.repeat(n)}</p>
+          <h2 id="sheet-title" class="display sheet__title">${tr('Grazie!')}</h2>
+          <p>${tr('Ci aiuti con una recensione su Google? Bastano due righe.')}</p>
+          ${tgt.review ? `<a class="btn" href="${esc(tgt.review)}" target="_blank" rel="noopener">${tr('Scrivi la recensione')}</a>` : ''}
+        </div>`);
+    } else {
+      openSheet(`<div class="rate-sheet"><h2 id="sheet-title" class="display sheet__title">${tr('Grazie!')}</h2><p>${tr('Lo diciamo subito alla cucina: la prossima volta faremo meglio.')}</p></div>`);
+    }
+  }
+  function ratingSheet(n) {
+    if (n >= 4) { sendRating(n); return; }
+    openSheet(`
+      <form class="rate-sheet" data-rate-form>
+        <p class="rate-sheet__stars" aria-hidden="true">${'★'.repeat(n)}<span>${'★'.repeat(5 - n)}</span></p>
+        <h2 id="sheet-title" class="display sheet__title">${tr('Cosa non è andato?')}</h2>
+        <input type="hidden" name="rating" value="${n}">
+        <textarea class="f-input" name="comment" rows="4" maxlength="1000" placeholder="${tr("Raccontaci com'è andata (facoltativo)")}"></textarea>
+        <button class="btn" type="submit">${tr('Invia')}</button>
+      </form>`);
   }
 
   function linkCardSheet(kind) {
@@ -655,7 +866,7 @@
         <label class="f-field"><span class="f-label">Data di nascita</span><input class="f-input" name="birth_date" type="date" autocomplete="bday" required></label>
         <p class="page-sheet__error" data-link-error role="alert"></p>
         <button class="btn" type="submit">Collega la card</button>
-        <p class="f-note">Non l'hai ancora? <a data-link-new href="${esc(C.links[pick === 'student' ? 'studentCard' : 'famousCard'])}" target="_blank" rel="noopener">Falla gratis in un minuto</a></p>
+        <p class="f-note">Non l'hai ancora? <a data-link-new data-card-frame="${pick}" href="${esc(C.links[pick === 'student' ? 'studentCard' : 'famousCard'])}">Falla gratis in un minuto</a></p>
       </form>`);
   }
 
@@ -683,7 +894,7 @@
   }
 
   function unlinkCard(kind) {
-    if (!window.confirm(`Scollegare la ${KIND_LABEL[kind]} da questa app? La carta resta valida e nel Wallet.`)) return;
+    if (!window.confirm(tr('Scollegare la {card} da questa app? La carta resta valida e nel Wallet.', { card: KIND_LABEL[kind] }))) return;
     const all = myCards();
     delete all[kind];
     store.set(CARDS_KEY, all);
@@ -705,7 +916,7 @@
         <div class="qr-sheet__code">${svg ? svg.outerHTML : ''}</div>
         <p class="qr-sheet__name">${esc(`${d.firstName} ${d.lastName}`)}</p>
         <p class="qr-sheet__hint">Fai scansionare questo codice in cassa${kind === 'fidelity' ? ': i punti arrivano da soli' : ''}.</p>
-        <p class="qr-sheet__small">Codice card ${esc(d.code)}</p>
+        <p class="qr-sheet__small">${tr('Codice card {code}', { code: esc(d.code) })}</p>
       </div>`, { theme: kind === 'fidelity' ? 'famous' : 'student' });
   }
 
@@ -1000,11 +1211,9 @@
     openSheet(`
       <h2 id="sheet-title" class="display sheet__title">Famous sulla <span class="script">Home</span></h2>
       <ol class="ios-steps">
-        <li><span class="ios-steps__n">1</span><span>Tocca <strong>Condividi</strong>
-          <svg viewBox="0 0 24 24" aria-label="icona Condividi"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          nella barra di Safari.</span></li>
-        <li><span class="ios-steps__n">2</span><span>Scorri e scegli <strong>Aggiungi alla schermata Home</strong>.</span></li>
-        <li><span class="ios-steps__n">3</span><span>Tocca <strong>Aggiungi</strong>: trovi Famous tra le tue app.</span></li>
+        <li><span class="ios-steps__n">1</span><span>${tr('Tocca <strong>Condividi</strong> {icon} nella barra di Safari.', { icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' })}</span></li>
+        <li><span class="ios-steps__n">2</span><span>${tr('Scorri e scegli <strong>Aggiungi alla schermata Home</strong>.')}</span></li>
+        <li><span class="ios-steps__n">3</span><span>${tr('Tocca <strong>Aggiungi</strong>: trovi Famous tra le tue app.')}</span></li>
       </ol>
       <p class="pd__small">Funziona da Safari. Se hai aperto questa pagina da Instagram o WhatsApp, prima aprila in Safari.</p>`);
   }
@@ -1034,18 +1243,18 @@
   function gateSteps() {
     const steps = [];
     if (isInAppBrowser()) {
-      steps.push(`Tocca ${ICONS_GATE.dots} in alto e scegli <strong>Apri nel browser</strong>${isIOS() ? ' (Safari)' : ''}.`);
+      steps.push(tr('Tocca {icon} in alto e scegli <strong>Apri nel browser</strong>{safari}.', { icon: ICONS_GATE.dots, safari: isIOS() ? ' (Safari)' : '' }));
     }
     if (isIOS()) {
-      steps.push(`Tocca <strong>Condividi</strong> ${ICONS_GATE.share} nella barra di Safari. Se non lo vedi, tocca prima ${ICONS_GATE.dots}.`);
-      steps.push(`Scorri e scegli <strong>Aggiungi alla schermata Home</strong> ${ICONS_GATE.addHome}.`);
-      steps.push('Tocca <strong>Aggiungi</strong> in alto a destra.');
+      steps.push(tr('Tocca <strong>Condividi</strong> {icon} nella barra di Safari. Se non lo vedi, tocca prima {dots}.', { icon: ICONS_GATE.share, dots: ICONS_GATE.dots }));
+      steps.push(tr('Scorri e scegli <strong>Aggiungi alla schermata Home</strong> {icon}.', { icon: ICONS_GATE.addHome }));
+      steps.push(tr('Tocca <strong>Aggiungi</strong> in alto a destra.'));
     } else {
-      steps.push(`Tocca ${ICONS_GATE.dotsV} in alto a destra in Chrome.`);
-      steps.push('Scegli <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.');
-      steps.push('Conferma con <strong>Installa</strong>.');
+      steps.push(tr('Tocca {icon} in alto a destra in Chrome.', { icon: ICONS_GATE.dotsV }));
+      steps.push(tr('Scegli <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.'));
+      steps.push(tr('Conferma con <strong>Installa</strong>.'));
     }
-    steps.push('Apri <strong>Famous App</strong> dalla schermata Home.');
+    steps.push(tr('Apri <strong>Famous App</strong> dalla schermata Home.'));
     return steps;
   }
 
@@ -1118,13 +1327,19 @@
   function bindEvents() {
     document.addEventListener('submit', (e) => {
       if (e.target.matches('[data-link-form]')) { e.preventDefault(); submitLinkForm(e.target); return; }
+      if (e.target.matches('[data-rate-form]')) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        sendRating(Number(fd.get('rating')), String(fd.get('comment') || ''));
+        return;
+      }
       const form = e.target.closest('[data-app-form]');
       if (!form) return;
       e.preventDefault();
       sendForm(form);
     });
     document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-fav],[data-show-qr],[data-link-card],[data-unlink-card],[data-push-toggle],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume]');
+      const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-fav],[data-show-qr],[data-link-card],[data-unlink-card],[data-push-toggle],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume],[data-card-frame],[data-rate],[data-rate-skip],[data-lang-open],[data-set-lang]');
       if (!t) return;
       if (t.dataset.item) itemSheet(L.findItem(M, t.dataset.item));
       else if (t.dataset.offer) offerSheet();
@@ -1142,6 +1357,11 @@
       else if (t.hasAttribute('data-portal-close')) hidePortal();
       else if (t.hasAttribute('data-portal-reload')) loadPortal();
       else if (t.hasAttribute('data-resume')) showPortal();
+      else if (t.dataset.cardFrame) { e.preventDefault(); cardFrameSheet(t.dataset.cardFrame); }
+      else if (t.dataset.rate) ratingSheet(Number(t.dataset.rate));
+      else if (t.hasAttribute('data-rate-skip')) skipRating();
+      else if (t.hasAttribute('data-lang-open')) langSheet();
+      else if (t.dataset.setLang) setLang(t.dataset.setLang);
     });
     document.addEventListener('click', (e) => {
       if (e.target.closest('[data-install-go],[data-gate-install]')) install();
@@ -1156,6 +1376,8 @@
   }
 
   function init() {
+    startTranslating();
+    $('[data-lang-current]').textContent = `${I18N.flags[LANG] || ''} ${I18N.langs[LANG] || ''}`;
     bindLinks();
     renderStatus();
     renderHome();
@@ -1165,6 +1387,7 @@
     renderFavs();
     renderCards();
     renderHello();
+    renderRating();
     if (Object.keys(myCards()).length) refreshCards();
     bindEvents();
     document.addEventListener('change', (e) => {       // modulo "Collega la card": il link "falla gratis" segue la carta scelta

@@ -54,6 +54,7 @@
         </div>
 
         <div class="today" data-today hidden></div>
+        <div class="rate" data-rating-box hidden></div>
 
         <div class="install" data-install hidden>
           <img src="icons/icon-192.png" alt="" width="48" height="48">
@@ -216,7 +217,7 @@
         <div class="screen-head">
           <h1 class="display screen-head__title">La tua <span class="script">card</span></h1>
         </div>
-        <a class="wcard wcard--famous" data-wcard="fidelity" data-link="famousCard" target="_blank" rel="noopener" aria-label="Ottieni la Famous Card">
+        <a class="wcard wcard--famous" data-wcard="fidelity" data-link="famousCard" data-card-frame="fidelity" aria-label="Ottieni la Famous Card">
           <span class="wcard__head">
             <img class="wcard__lockup" src="img/card-lockup-famous.png" alt="Famous Card" width="640" height="200">
             <span class="wcard__field"><small>PUNTI</small><b>★</b></span>
@@ -228,7 +229,7 @@
           </span>
         </a>
 
-        <a class="wcard wcard--student" data-wcard="student" data-link="studentCard" target="_blank" rel="noopener" aria-label="Ottieni la Student Card">
+        <a class="wcard wcard--student" data-wcard="student" data-link="studentCard" data-card-frame="student" aria-label="Ottieni la Student Card">
           <span class="wcard__head">
             <img class="wcard__lockup" src="img/card-lockup-student.png" alt="Student Card" width="640" height="200">
             <span class="wcard__field"><small>SCONTO</small><b>20%</b></span>
@@ -240,6 +241,7 @@
           </span>
         </a>
 
+        <div class="rate" data-rating-box hidden></div>
         <div class="card-extra" data-card-extra></div>
         <button class="link-card" type="button" data-link-card>
           <strong>Hai già la card?</strong> Collegala all'app per vedere punti, premi e QR
@@ -248,6 +250,7 @@
         <ul class="list" role="list">
           <li data-push-row hidden><button type="button" data-push-toggle>Attiva le notifiche</button></li>
           <li data-install-row hidden><button type="button" data-install-go>Installa l'app sul telefono</button></li>
+          <li><button type="button" data-lang-open>Lingua <span class="list__value" data-lang-current></span></button></li>
           <li><button type="button" data-open-allergens>Allergeni prodotto per prodotto</button></li>
           <li><button type="button" data-open-map>Indicazioni per il locale</button></li>
           <li><button type="button" data-open-page="lavoraConNoi">Lavora con noi</button></li>
@@ -315,6 +318,7 @@
   <script src="../assets/js/allergens-data.js"></script>
   <script src="../assets/js/menu-logic.js"></script>
   <script src="app-config.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
