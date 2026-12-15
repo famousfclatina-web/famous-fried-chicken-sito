@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '5';
+  const BUILD = '6';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -473,6 +473,7 @@
       if (taps >= 5) { taps = 0; if (box.hidden) show(); else box.hidden = true; }
     });
     box.addEventListener('click', () => { box.hidden = true; });
+    $('[data-debug-open]').addEventListener('click', show);
   }
 
   function registerServiceWorker() {
@@ -511,7 +512,7 @@
     const links = { ...C.links, maps: M.business.mapsUrl };
     $$('[data-link]').forEach((a) => { a.href = links[a.dataset.link] || '#'; });
     $$('[data-portal-external]').forEach((a) => { a.href = C.links.orderUrl; });
-    $('[data-company]').textContent = `${M.business.company} · P. IVA ${M.business.vat}`;
+    $('[data-company]').textContent = `${M.business.company} · P. IVA ${M.business.vat} · versione ${BUILD}`;
   }
 
   function bindEvents() {
