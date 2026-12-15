@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '15';
+  const BUILD = '16';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -197,6 +197,8 @@
     const panel = $('.sheet__panel');
     clearTimeout(sheetTimer);
     panel.classList.toggle('sheet__panel--tall', !!opts.tall);
+    panel.classList.remove('sheet__panel--famous', 'sheet__panel--student');
+    if (opts.theme) panel.classList.add(`sheet__panel--${opts.theme}`);
     if (!sheet.hidden && sheet.classList.contains('is-open')) {
       // già aperto: cambio contenuto con una dissolvenza breve
       body.classList.add('is-swapping');
@@ -555,7 +557,7 @@
   function liveCard(kind, d) {
     const famous = kind === 'fidelity';
     return `
-      <div class="wcard wcard--${famous ? 'famous' : 'student'} wcard--live" data-wcard="${kind}">
+      <div class="wcard wcard--${famous ? 'famous' : 'student'} wcard--live" data-wcard="${kind}" data-show-qr="${kind}" role="button" tabindex="0" aria-label="Mostra il QR della ${KIND_LABEL[kind]}">
         <span class="wcard__head">
           <img class="wcard__lockup" src="img/card-lockup-${famous ? 'famous' : 'student'}.png" alt="${KIND_LABEL[kind]}" width="640" height="200">
           <span class="wcard__field">${famous
@@ -704,7 +706,7 @@
         <p class="qr-sheet__name">${esc(`${d.firstName} ${d.lastName}`)}</p>
         <p class="qr-sheet__hint">Fai scansionare questo codice in cassa${kind === 'fidelity' ? ': i punti arrivano da soli' : ''}.</p>
         <p class="qr-sheet__small">Codice card ${esc(d.code)}</p>
-      </div>`);
+      </div>`, { theme: kind === 'fidelity' ? 'famous' : 'student' });
   }
 
   function renderHello() {

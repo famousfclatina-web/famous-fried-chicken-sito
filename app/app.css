@@ -640,3 +640,13 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
 .fav-btn.is-on { background: var(--cream); }
 .cat--fav { display: inline-flex; align-items: center; gap: 6px; }
 .hello__title .script.is-name { margin-right: 0.02em; }
+
+/* ---------- Carta aperta: il box prende il colore della carta ---------- */
+.sheet__panel--famous, .sheet__panel--student { color: var(--cream); }
+.sheet__panel--famous { background: var(--red); }
+.sheet__panel--student { background: var(--navy); color: #fff; }
+.sheet__panel--famous .sheet__close, .sheet__panel--student .sheet__close { border-color: var(--cream); background: transparent; color: var(--cream); }
+.sheet__panel--famous .qr-sheet__small, .sheet__panel--student .qr-sheet__small,
+.sheet__panel--famous .qr-sheet__hint, .sheet__panel--student .qr-sheet__hint { color: inherit; opacity: 0.9; }
+.sheet__panel--famous .qr-sheet__code, .sheet__panel--student .qr-sheet__code { border-color: var(--cream); }
+.wcard--live { cursor: pointer; }
