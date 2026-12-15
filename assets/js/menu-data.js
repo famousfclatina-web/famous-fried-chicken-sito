@@ -59,7 +59,7 @@ window.FFC_MENU = {
     820897,
     820898,
     828529,
-    820881
+    828474
   ],
   "categories": [
     {
@@ -1371,7 +1371,8 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             820897,
-            820881
+            820881,
+            828528
           ],
           "options": [
             {
@@ -3146,7 +3147,7 @@ window.FFC_MENU = {
             820897,
             820902,
             820892,
-            828529
+            827836
           ],
           "options": [
             {
@@ -3347,7 +3348,7 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             828529,
-            820898
+            820897
           ],
           "options": [
             {
@@ -3507,8 +3508,8 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            828529,
-            828528
+            828528,
+            828529
           ],
           "options": []
         },
@@ -3638,7 +3639,9 @@ window.FFC_MENU = {
           "available": true,
           "spice": 0,
           "tags": [],
-          "pairsWith": [],
+          "pairsWith": [
+            828528
+          ],
           "options": []
         },
         {
