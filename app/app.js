@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '10';
+  const BUILD = '11';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -248,56 +248,117 @@
       <p class="pd__small">${esc(A.fonte || '')}</p>`);
   }
 
-  // Offerte in stile McDonald's: prodotto, prezzo scontato, prezzo pieno barrato, scadenza, codice.
-  function offerData(o) {
-    const item = L.findItem(M, o.item) || {};
-    const full = item.price || null;
-    const off = full && o.price < full ? Math.round((1 - o.price / full) * 100) : 0;
-    return {
-      ...o,
-      image: asset(item.image),
-      full,
-      priceText: o.price === 0 ? 'Gratis' : L.formatPrice(o.price),
-      badge: o.price === 0 ? 'Gratis' : (off ? `−${off}%` : ''),
-    };
+  // ---------- Offerte: Famous Days (una al giorno, esce alle 12:00 ora italiana) ----------
+
+  function romeClock(date = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(date);
+    const get = (t) => Number((parts.find((p) => p.type === t) || {}).value);
+    return { y: get('year'), m: get('month'), d: get('day'), min: get('hour') * 60 + get('minute') };
   }
 
-  function offerSheet(raw) {
-    const o = offerData(raw);
-    openSheet(`
-      <div class="deal-sheet">
-        <div class="deal-sheet__photo"><img src="${esc(o.image)}" alt="" width="640" height="640"></div>
-        ${o.esempio ? '<p class="tag tag--demo">Esempio · da confermare</p>' : ''}
-        <h2 id="sheet-title" class="display deal-sheet__title">${esc(o.title)}</h2>
-        <p class="deal-sheet__price"><b>${esc(o.priceText)}</b>${o.full && o.price !== 0 ? ` <s>${L.formatPrice(o.full)}</s>` : ''}</p>
-        <p class="deal-sheet__note">${esc(o.note || '')}</p>
-        <div class="deal-code">
-          <p class="deal-code__label">Usa in negozio: mostra questo codice in cassa</p>
-          <p class="deal-code__value">${esc(o.code)}</p>
-          <p class="deal-code__valid">Valida fino al ${esc(o.validUntil)} · una volta per cliente</p>
-        </div>
-        <button class="btn" type="button" data-start-order="ritiro">Ordina e scrivi il codice nelle note</button>
-      </div>`);
+  const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+
+  // Stato di oggi: live (offerta uscita), soon (esce più tardi), before (non ancora iniziati), over (finiti)
+  function famousDaysState() {
+    const F = C.famousDays;
+    const now = romeClock();
+    const first = F.days[0].day; const last = F.days[F.days.length - 1].day;
+    const ym = now.y * 100 + now.m; const fym = F.year * 100 + F.month;
+    if (ym < fym || (ym === fym && now.d < first)) return { kind: 'before', startDay: first };
+    if (ym > fym || now.d > last) return { kind: 'over' };
+    const offer = F.days.find((o) => o.day === now.d);
+    if (!offer) return { kind: 'over' };
+    const hour = (F.specialHour && F.specialHour[offer.day]) || F.hour;
+    if (now.min < toMin(hour)) return { kind: 'soon', hour, wait: toMin(hour) - now.min };
+    return { kind: 'live', offer: dealData(offer) };
   }
+
+  function dealData(o) {
+    const item = L.findItem(M, o.item) || {};
+    const full = o.full && item.price > o.price ? item.price : null;
+    return { ...o, image: asset(item.image), full, off: full ? Math.round((1 - o.price / full) * 100) : 0 };
+  }
+
+  const waitText = (min) => (min >= 60 ? `tra ${Math.floor(min / 60)} h ${min % 60} min` : `tra ${min} min`);
+  let offersKey = '';
 
   function renderOffers() {
-    $('[data-offers]').innerHTML = C.offers.map((raw) => {
-      const o = offerData(raw);
-      return `
-      <button class="deal" type="button" data-offer="${esc(o.id)}">
+    const st = famousDaysState();
+    const key = st.kind + (st.offer ? st.offer.day : '') + (st.wait || '');
+    if (key === offersKey) return;
+    offersKey = key;
+    const F = C.famousDays;
+    let html;
+    if (st.kind === 'live') {
+      const o = st.offer;
+      html = `
+      <button class="deal deal--today" type="button" data-offer="today">
         <span class="deal__photo">
-          <img src="${esc(o.image)}" alt="" loading="lazy" width="320" height="320">
-          ${o.badge ? `<span class="deal__badge">${esc(o.badge)}</span>` : ''}
+          <img src="${esc(o.image)}" alt="" width="320" height="320">
+          <span class="deal__badge">${o.off ? `−${o.off}%` : 'Solo oggi'}</span>
         </span>
         <span class="deal__body">
-          ${o.esempio ? '<span class="tag tag--demo">Esempio</span>' : ''}
+          <span class="deal__kicker">${o.emoji} Offerta di oggi</span>
           <span class="deal__title">${esc(o.title)}</span>
-          <span class="deal__price"><b>${esc(o.priceText)}</b>${o.full && o.price !== 0 ? ` <s>${L.formatPrice(o.full)}</s>` : ''}</span>
-          <span class="deal__valid">Valida fino al ${esc(o.validUntil)}</span>
+          <span class="deal__price"><b>${L.formatPrice(o.price)}</b>${o.full ? ` <s>${L.formatPrice(o.full)}</s>` : ''}</span>
+          <span class="deal__valid">${esc(F.rule)}</span>
           <span class="deal__cta">Usa l'offerta</span>
         </span>
       </button>`;
-    }).join('');
+    } else if (st.kind === 'soon') {
+      html = `
+      <div class="deal-wait">
+        <p class="deal-wait__clock">${esc(st.hour)}</p>
+        <p class="deal-wait__title">L'offerta di oggi esce alle ${esc(st.hour)}</p>
+        <p class="deal-wait__text">Torna qui ${waitText(st.wait)}: ogni giorno un prezzo da urlo, solo per quel giorno.</p>
+      </div>`;
+    } else if (st.kind === 'before') {
+      html = `
+      <div class="deal-wait">
+        <p class="deal-wait__clock">${st.startDay}/${F.month}</p>
+        <p class="deal-wait__title">I Famous Days partono il ${st.startDay} dicembre</p>
+        <p class="deal-wait__text">Ogni giorno alle ${esc(F.hour)} una nuova offerta, solo per quel giorno.</p>
+      </div>`;
+    } else {
+      html = `
+      <div class="deal-wait">
+        <p class="deal-wait__clock">🎄</p>
+        <p class="deal-wait__title">I Famous Days sono finiti</p>
+        <p class="deal-wait__text">Tieni la Famous Card nel Wallet: le prossime offerte arrivano lì con una notifica.</p>
+      </div>`;
+    }
+    html += `
+      <div class="deal-how">
+        <p class="deal-how__title">Come si usa</p>
+        <ol>
+          <li>Ogni giorno alle ${esc(F.hour)} trovi qui l'offerta, e ti arriva la notifica se hai la card nel Wallet.</li>
+          <li>Vieni da Famous in Via Oberdan: l'offerta vale solo in negozio, per quel giorno.</li>
+          <li>In cassa fai scansionare la tua <strong>Famous Card</strong> o <strong>Student Card</strong>.</li>
+        </ol>
+        <a class="btn btn--small" href="#/card">Prendi la card gratis</a>
+      </div>`;
+    $('[data-offers]').innerHTML = html;
+  }
+
+  function offerSheet() {
+    const st = famousDaysState();
+    if (st.kind !== 'live') return;
+    const o = st.offer;
+    openSheet(`
+      <div class="deal-sheet">
+        <div class="deal-sheet__photo"><img src="${esc(o.image)}" alt="" width="640" height="640"></div>
+        <p class="deal__kicker">${o.emoji} Solo per oggi · Famous Days</p>
+        <h2 id="sheet-title" class="display deal-sheet__title">${esc(o.title)}</h2>
+        <p class="deal-sheet__price"><b>${L.formatPrice(o.price)}</b>${o.full ? ` <s>${L.formatPrice(o.full)}</s>` : ''}</p>
+        <div class="deal-code">
+          <p class="deal-code__label">Come averla</p>
+          <p class="deal-code__value deal-code__value--small">Mostra la card in cassa</p>
+          <p class="deal-code__valid">Fai scansionare la Famous Card o la Student Card. ${esc(C.famousDays.rule)}</p>
+        </div>
+        <a class="btn" data-link="famousCard" href="${esc(C.links.famousCard)}" target="_blank" rel="noopener">Apri o prendi la Famous Card</a>
+      </div>`);
   }
 
   // ---------- Minimappa delle sedi ----------
@@ -595,7 +656,7 @@
       const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-open-map],[data-map-list],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume]');
       if (!t) return;
       if (t.dataset.item) itemSheet(L.findItem(M, t.dataset.item));
-      else if (t.dataset.offer) offerSheet(C.offers.find((o) => o.id === t.dataset.offer));
+      else if (t.dataset.offer) offerSheet();
       else if (t.dataset.startOrder) startOrder(t.dataset.startOrder);
       else if (t.hasAttribute('data-open-allergens')) allergensSheet();
       else if (t.hasAttribute('data-open-map')) openMap();
@@ -623,6 +684,7 @@
     renderHome();
     renderMenu();
     renderOffers();
+    setInterval(renderOffers, 30 * 1000);   // alle 12:00 l'offerta compare da sola
     bindEvents();
     setupInstall();
     registerServiceWorker();

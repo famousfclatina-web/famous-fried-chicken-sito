@@ -47,14 +47,37 @@ window.FFC_APP = {
     },
   ],
 
-  // Offerte in stile McDonald's: un prodotto del menu (item = id Qromo) a prezzo scontato.
-  // price in centesimi (0 = gratis); il prezzo pieno barrato arriva dal menu. "esempio: true" mostra l'etichetta ESEMPIO.
-  offers: [
-    { id: 'combo', item: 820897, title: 'Combo Menu', price: 890, note: 'Panino + patatine + bibita', code: 'FAMOUS890', validUntil: '31/12/2026', esempio: true },
-    { id: 'wings10', item: 828476, title: 'Wings 10 pezzi', price: 990, note: 'Con la tua glassatura preferita', code: 'WINGS10', validUntil: '31/12/2026', esempio: true },
-    { id: 'tenders6', item: 828529, title: 'Tenders 6 pezzi', price: 550, note: 'Croccanti, da intingere', code: 'TENDER20', validUntil: '31/12/2026', esempio: true },
-    { id: 'fries', item: 820892, title: 'Patatine in regalo', price: 0, note: 'Con qualsiasi chicken burger', code: 'FRIESFREE', validUntil: '31/12/2026', esempio: true },
-  ],
+  // Offerte = Famous Days: un'offerta al giorno, esce alle 12:00 (ora italiana) come la notifica della Famous Card.
+  // Stesso calendario di FAMOUS CARD/famous_days.py: se cambia lì, va cambiato anche qui.
+  // item = id del prodotto Qromo (foto); full: true = il prezzo del menu è quello pieno da barrare.
+  famousDays: {
+    year: 2026, month: 12, hour: '12:00', specialHour: { 2: '16:00' },
+    rule: 'Valido solo in store, non cumulabile.',
+    days: [
+      { day: 1, emoji: '🥓', title: 'Combo Menù Bacon Royal', price: 390, item: 820897 },
+      { day: 2, emoji: '🍔', title: 'Combo Menù Maxi The Original', price: 990, item: 820898 },
+      { day: 3, emoji: '🔥', title: 'Combo Menù Famous Supreme', price: 690, item: 820897 },
+      { day: 4, emoji: '🍗', title: '4 Tenders Classic', price: 290, item: 828528, full: true },
+      { day: 5, emoji: '🍗', title: '4 Wings Classic', price: 290, item: 828474, full: true },
+      { day: 6, emoji: '🍟', title: 'Patatine Waffle', price: 290, item: 820893, full: true },
+      { day: 7, emoji: '🥓', title: 'Chickenburger Bacon Royal', price: 390, item: 820881, full: true },
+      { day: 8, emoji: '🍔', title: 'Combo Menù Maxi Bacon Royal', price: 990, item: 820898 },
+      { day: 9, emoji: '🍔', title: 'Combo Menù The Original', price: 590, item: 820897 },
+      { day: 10, emoji: '🍗', title: 'Combo Menù Mix', price: 1090, item: 820899, full: true },
+      { day: 11, emoji: '🍗', title: '6 Tenders Classic', price: 390, item: 828529, full: true },
+      { day: 12, emoji: '🍗', title: '6 Wings Classic', price: 490, item: 828475, full: true },
+      { day: 13, emoji: '🧀', title: 'Patatine Cheddar & Bacon', price: 290, item: 820896, full: true },
+      { day: 14, emoji: '🍔', title: 'Chickenburger The Original', price: 390, item: 820880, full: true },
+      { day: 15, emoji: '🌶️', title: 'Combo Menù The Spicy', price: 690, item: 820897 },
+      { day: 16, emoji: '🔥', title: 'Combo Menù Maxi Famous Supreme', price: 690, item: 820898 },
+      { day: 17, emoji: '🥓', title: 'Combo Menù Bacon Royal', price: 490, item: 820897 },
+      { day: 18, emoji: '🍗', title: '10 Nuggets Classic', price: 490, item: 820885 },
+      { day: 19, emoji: '🍗', title: '10 Wings Classic', price: 690, item: 828476, full: true },
+      { day: 20, emoji: '🍠', title: 'Patatine Dolci', price: 290, item: 820894, full: true },
+      { day: 21, emoji: '🍗', title: '10 Tenders Classic', price: 490, item: 828530, full: true },
+      { day: 22, emoji: '🌶️', title: 'Combo Menù Maxi The Spicy', price: 990, item: 820898 },
+    ],
+  },
 
   // Sedi Famous per la minimappa (lat/lon per il segnaposto). Con una sola sede la mappa porta dritta a Google Maps.
   sedi: [
