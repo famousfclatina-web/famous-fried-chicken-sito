@@ -516,3 +516,16 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
 .deal-how { margin-top: 18px; padding: 16px; background: #fff; border: 2.5px solid var(--navy); border-radius: var(--radius-m); }
 .deal-how__title { margin: 0 0 6px; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.05em; color: var(--red); }
 .deal-how ol { margin: 0 0 12px; padding-left: 20px; font-size: 0.9rem; display: grid; gap: 6px; }
+
+/* ---------- Pagine del sito nel foglio ---------- */
+.page-sheet .f-title { font-size: 2.3rem; margin-bottom: 0; }
+.page-sheet .f-intro { margin: 8px 0 18px; font-size: 0.95rem; }
+.page-sheet .f-submit { justify-self: stretch; }
+.page-sheet h2 { margin: 22px 0 6px; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 1.2rem; }
+.page-sheet p, .page-sheet li { line-height: 1.55; font-size: 0.92rem; }
+.page-sheet ul { padding-left: 1.2em; }
+.page-sheet a, .page-sheet [data-open-page] { color: var(--red); font-weight: 700; cursor: pointer; text-decoration: underline; }
+.page-sheet__loading { padding: 40px 0; text-align: center; color: var(--navy-soft); }
+.page-sheet__error { margin: 0; color: var(--red); font-weight: 700; font-size: 0.88rem; }
+.page-sheet--done { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.page-sheet--done .sheet__title { font-size: 2.2rem; margin: 6px 0 0; }

@@ -5,8 +5,8 @@ window.FFC_APP = {
     // Portale ordini: il sito Qromo, mostrato dentro l'app
     orderUrl: 'https://famousfriedchicken.qromo.it/',
     deliveroo: 'https://deliveroo.it/en/menu/roma/latina/famous-fried-chicken-latina',
-    famousCard: 'https://ffccard.up.railway.app/famouscard',
-    studentCard: 'https://ffccard.up.railway.app/',
+    famousCard: 'https://card.famousfriedchicken.it/famouscard',
+    studentCard: 'https://card.famousfriedchicken.it/studentcard',
     instagram: 'https://www.instagram.com/famousfriedchicken.it/',
     tiktok: 'https://www.tiktok.com/@famousfriedchicken.it',
     allergeniPdf: '../allergeni.pdf',

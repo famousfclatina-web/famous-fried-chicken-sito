@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '11';
+  const BUILD = '12';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -121,7 +121,6 @@
       <button class="mini" type="button" data-item="${item.id}">
         <img src="${esc(asset(item.image))}" alt="" loading="lazy" width="320" height="320">
         <span class="mini__name">${esc(item.name)}</span>
-        <span class="mini__price">${L.formatPrice(item.price)}</span>
       </button>`;
   }
 
@@ -144,7 +143,6 @@
           <span class="item__name">${esc(item.name)} ${spice(item.spice)}</span>
           ${item.description ? `<span class="item__desc">${esc(item.description)}</span>` : ''}
           <span class="item__meta">
-            <span class="item__price">${L.formatPrice(item.price)}</span>
             ${M.bestSellers.includes(item.id) ? '<span class="tag tag--star">★ Più ordinato</span>' : ''}
             ${isVeg(item) ? '<span class="tag tag--veg">Vegetariano</span>' : ''}
             ${out ? '<span class="tag tag--out">Esaurito</span>' : ''}
@@ -218,7 +216,6 @@
         ${cat ? `<p class="kicker">${esc(cat.name)}</p>` : ''}
         <h2 id="sheet-title" class="display pd__name">${esc(item.name)} ${spice(item.spice)}</h2>
         ${item.description ? `<p class="pd__desc">${esc(item.description)}</p>` : ''}
-        <p class="pd__price">${L.formatPrice(item.price)}</p>
         ${options ? `<div class="pd__box"><p class="pd__label">Puoi personalizzarlo</p><ul class="pd__opts" role="list">${options}</ul></div>` : ''}
         <div class="pd__box">
           <p class="pd__label">Allergeni</p>
@@ -359,6 +356,63 @@
         </div>
         <a class="btn" data-link="famousCard" href="${esc(C.links.famousCard)}" target="_blank" rel="noopener">Apri o prendi la Famous Card</a>
       </div>`);
+  }
+
+  // ---------- Pagine del sito dentro l'app (Lavora con noi, Apri il tuo Famous, Privacy) ----------
+  // Il contenuto arriva dalla pagina del sito, così resta sempre uguale. I moduli partono senza uscire dall'app.
+
+  async function openPage(key) {
+    const url = C.links[key];
+    openSheet('<div class="page-sheet"><p class="page-sheet__loading">Un attimo…</p></div>');
+    let card;
+    try {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(res.status);
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      card = doc.querySelector('.f-card');
+      if (!card) throw new Error('vuota');
+    } catch (err) {
+      $('[data-sheet-body]').innerHTML = `<div class="page-sheet"><p class="display sheet__title">Niente <span class="script">rete</span></p>
+        <p>Non riusciamo ad aprire la pagina. Controlla la connessione e riprova.</p>
+        <button class="btn" type="button" data-open-page="${esc(key)}">Riprova</button></div>`;
+      return;
+    }
+    const title = card.querySelector('.f-title');
+    if (title) { title.id = 'sheet-title'; title.classList.add('sheet__title'); }
+    // link interni del sito: la privacy si apre nel foglio, il resto fuori
+    card.querySelectorAll('a[href]').forEach((a) => {
+      const href = a.getAttribute('href');
+      if (/privacy\/?$/.test(href)) { a.removeAttribute('href'); a.removeAttribute('target'); a.setAttribute('role', 'button'); a.dataset.openPage = 'privacy'; a.tabIndex = 0; }
+      else if (!/^(https?:|mailto:|tel:)/.test(href)) a.href = new URL(href, new URL(url, location.href)).href;
+    });
+    const form = card.querySelector('form.f-form');
+    if (form) form.dataset.appForm = '';
+    $('[data-sheet-body]').innerHTML = `<div class="page-sheet">${card.innerHTML}</div>`;
+  }
+
+  async function sendForm(form) {
+    const btn = form.querySelector('[type=submit]');
+    const data = Object.fromEntries(new FormData(form));
+    if (data._honey) return;                    // compilato solo dai bot
+    delete data._next; delete data._honey;
+    btn.disabled = true; btn.textContent = 'Invio…';
+    try {
+      const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || String(out.success) === 'false') throw new Error(out.message || res.status);
+      $('[data-sheet-body]').innerHTML = `<div class="page-sheet page-sheet--done">
+        <img src="../assets/img/brand/mascot.png" alt="" width="120" height="120">
+        <p class="display sheet__title" id="sheet-title">Grazie, <span class="script">ricevuto!</span></p>
+        <p>La tua richiesta è arrivata al locale: ti ricontattiamo noi il prima possibile.</p>
+        <button class="btn" type="button" data-sheet-close>Chiudi</button></div>`;
+    } catch (err) {
+      btn.disabled = false; btn.textContent = 'Invia la richiesta';
+      let msg = form.querySelector('.page-sheet__error');
+      if (!msg) { msg = document.createElement('p'); msg.className = 'page-sheet__error'; btn.after(msg); }
+      msg.textContent = navigator.onLine ? 'Invio non riuscito. Riprova tra poco.' : 'Sei offline: collegati a internet e riprova.';
+    }
   }
 
   // ---------- Minimappa delle sedi ----------
@@ -652,14 +706,21 @@
   }
 
   function bindEvents() {
+    document.addEventListener('submit', (e) => {
+      const form = e.target.closest('[data-app-form]');
+      if (!form) return;
+      e.preventDefault();
+      sendForm(form);
+    });
     document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-open-map],[data-map-list],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume]');
+      const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume]');
       if (!t) return;
       if (t.dataset.item) itemSheet(L.findItem(M, t.dataset.item));
       else if (t.dataset.offer) offerSheet();
       else if (t.dataset.startOrder) startOrder(t.dataset.startOrder);
       else if (t.hasAttribute('data-open-allergens')) allergensSheet();
       else if (t.hasAttribute('data-open-map')) openMap();
+      else if (t.dataset.openPage) openPage(t.dataset.openPage);
       else if (t.hasAttribute('data-map-list')) $('[data-sedi]').hidden = false;
       else if (t.hasAttribute('data-sheet-close')) closeSheet();
       else if (t.hasAttribute('data-portal-close')) hidePortal();
