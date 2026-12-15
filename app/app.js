@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '12';
+  const BUILD = '13';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -188,21 +188,46 @@
 
   let lastFocus = null;
 
-  function openSheet(html) {
-    lastFocus = document.activeElement;
-    $('[data-sheet-body]').innerHTML = html;
+  // Foglio dal basso: si mostra, il browser lo disegna fuori schermo, POI parte l'animazione (niente scatti).
+  let sheetTimer = 0;
+  function openSheet(html, opts = {}) {
     const sheet = $('[data-sheet]');
+    const body = $('[data-sheet-body]');
+    const panel = $('.sheet__panel');
+    clearTimeout(sheetTimer);
+    panel.classList.toggle('sheet__panel--tall', !!opts.tall);
+    if (!sheet.hidden && sheet.classList.contains('is-open')) {
+      // già aperto: cambio contenuto con una dissolvenza breve
+      body.classList.add('is-swapping');
+      sheetTimer = setTimeout(() => {
+        body.innerHTML = html; body.scrollTop = 0;
+        body.classList.remove('is-swapping');
+      }, 120);
+      return;
+    }
+    lastFocus = document.activeElement;
+    body.innerHTML = html; body.scrollTop = 0;
+    body.classList.remove('is-swapping');
     sheet.hidden = false;
-    requestAnimationFrame(() => sheet.classList.add('is-open'));
-    $('.sheet__close').focus();
+    void panel.offsetHeight;                 // forza il disegno nella posizione di partenza
+    requestAnimationFrame(() => {
+      sheet.classList.add('is-open');
+      $('.sheet__close').focus({ preventScroll: true });
+    });
+  }
+
+  function setSheetBody(html) {
+    const body = $('[data-sheet-body]');
+    body.innerHTML = html;
   }
 
   function closeSheet() {
     const sheet = $('[data-sheet]');
-    if (sheet.hidden) return;
+    if (sheet.hidden || !sheet.classList.contains('is-open')) return;
+    clearTimeout(sheetTimer);
     sheet.classList.remove('is-open');
-    setTimeout(() => { sheet.hidden = true; }, 220);
-    if (lastFocus) lastFocus.focus();
+    sheetTimer = setTimeout(() => { sheet.hidden = true; $('[data-sheet-body]').innerHTML = ''; }, 380);
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
 
   function itemSheet(item) {
@@ -361,33 +386,51 @@
   // ---------- Pagine del sito dentro l'app (Lavora con noi, Apri il tuo Famous, Privacy) ----------
   // Il contenuto arriva dalla pagina del sito, così resta sempre uguale. I moduli partono senza uscire dall'app.
 
-  async function openPage(key) {
-    const url = C.links[key];
-    openSheet('<div class="page-sheet"><p class="page-sheet__loading">Un attimo…</p></div>');
-    let card;
-    try {
-      const res = await fetch(url, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(res.status);
-      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-      card = doc.querySelector('.f-card');
-      if (!card) throw new Error('vuota');
-    } catch (err) {
-      $('[data-sheet-body]').innerHTML = `<div class="page-sheet"><p class="display sheet__title">Niente <span class="script">rete</span></p>
-        <p>Non riusciamo ad aprire la pagina. Controlla la connessione e riprova.</p>
-        <button class="btn" type="button" data-open-page="${esc(key)}">Riprova</button></div>`;
-      return;
+  const pageCache = {};
+  function loadPage(key) {
+    if (!pageCache[key]) {
+      const url = C.links[key];
+      pageCache[key] = fetch(url, { cache: 'no-cache' })
+        .then((res) => { if (!res.ok) throw new Error(res.status); return res.text(); })
+        .then((text) => {
+          const card = new DOMParser().parseFromString(text, 'text/html').querySelector('.f-card');
+          if (!card) throw new Error('vuota');
+          const title = card.querySelector('.f-title');
+          if (title) { title.id = 'sheet-title'; title.classList.add('sheet__title'); }
+          // link interni del sito: la privacy si apre nel foglio, il resto fuori
+          card.querySelectorAll('a[href]').forEach((a) => {
+            const href = a.getAttribute('href');
+            if (/privacy\/?$/.test(href)) { a.removeAttribute('href'); a.removeAttribute('target'); a.setAttribute('role', 'button'); a.dataset.openPage = 'privacy'; a.tabIndex = 0; }
+            else if (!/^(https?:|mailto:|tel:)/.test(href)) a.href = new URL(href, new URL(url, location.href)).href;
+          });
+          const form = card.querySelector('form.f-form');
+          if (form) form.dataset.appForm = '';
+          return card.innerHTML;
+        })
+        .catch((err) => { delete pageCache[key]; throw err; });
     }
-    const title = card.querySelector('.f-title');
-    if (title) { title.id = 'sheet-title'; title.classList.add('sheet__title'); }
-    // link interni del sito: la privacy si apre nel foglio, il resto fuori
-    card.querySelectorAll('a[href]').forEach((a) => {
-      const href = a.getAttribute('href');
-      if (/privacy\/?$/.test(href)) { a.removeAttribute('href'); a.removeAttribute('target'); a.setAttribute('role', 'button'); a.dataset.openPage = 'privacy'; a.tabIndex = 0; }
-      else if (!/^(https?:|mailto:|tel:)/.test(href)) a.href = new URL(href, new URL(url, location.href)).href;
-    });
-    const form = card.querySelector('form.f-form');
-    if (form) form.dataset.appForm = '';
-    $('[data-sheet-body]').innerHTML = `<div class="page-sheet">${card.innerHTML}</div>`;
+    return pageCache[key];
+  }
+
+  // Precarica le pagine quando si apre la scheda Card, così il foglio si apre già pieno
+  function prefetchPages() {
+    ['lavoraConNoi', 'apriIlTuoFamous', 'privacy'].forEach((k) => loadPage(k).catch(() => {}));
+  }
+
+  async function openPage(key) {
+    let ready = null;
+    const p = loadPage(key).then((h) => { ready = h; return h; });
+    await Promise.race([p.catch(() => {}), new Promise((r) => setTimeout(r, 60))]);
+    if (ready) { openSheet(`<div class="page-sheet">${ready}</div>`, { tall: true }); return; }
+    openSheet('<div class="page-sheet"><p class="page-sheet__loading">Un attimo…</p></div>', { tall: true });
+    try {
+      const html = await p;
+      setSheetBody(`<div class="page-sheet page-sheet--in">${html}</div>`);
+    } catch (err) {
+      setSheetBody(`<div class="page-sheet"><p class="display sheet__title">Niente <span class="script">rete</span></p>
+        <p>Non riusciamo ad aprire la pagina. Controlla la connessione e riprova.</p>
+        <button class="btn" type="button" data-open-page="${esc(key)}">Riprova</button></div>`);
+    }
   }
 
   async function sendForm(form) {
@@ -402,11 +445,11 @@
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || String(out.success) === 'false') throw new Error(out.message || res.status);
-      $('[data-sheet-body]').innerHTML = `<div class="page-sheet page-sheet--done">
+      setSheetBody(`<div class="page-sheet page-sheet--done">
         <img src="../assets/img/brand/mascot.png" alt="" width="120" height="120">
         <p class="display sheet__title" id="sheet-title">Grazie, <span class="script">ricevuto!</span></p>
         <p>La tua richiesta è arrivata al locale: ti ricontattiamo noi il prima possibile.</p>
-        <button class="btn" type="button" data-sheet-close>Chiudi</button></div>`;
+        <button class="btn" type="button" data-sheet-close>Chiudi</button></div>`);
     } catch (err) {
       btn.disabled = false; btn.textContent = 'Invia la richiesta';
       let msg = form.querySelector('.page-sheet__error');
@@ -696,6 +739,7 @@
       screens.scrollTop = 0;
     }
     closeSheet();
+    if (tab === 'card') setTimeout(prefetchPages, 400);
   }
 
   function bindLinks() {
