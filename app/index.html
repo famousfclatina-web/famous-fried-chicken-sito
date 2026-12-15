@@ -21,6 +21,18 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
+  <!-- Aperta dal browser del telefono: solo le istruzioni per installarla. L'app si vede aperta dalla Home. -->
+  <section class="gate" data-gate hidden aria-labelledby="gate-title">
+    <div class="gate__inner">
+      <img class="gate__icon" src="icons/icon-192.png?v=4" alt="" width="96" height="96">
+      <h1 id="gate-title" class="display gate__title">Famous <span class="script">App</span></h1>
+      <p class="gate__lead">Installala sul telefono: ordini in due tocchi, menu, offerte e Famous Card.</p>
+      <button class="btn btn--yellow gate__install" type="button" data-gate-install hidden>Installa Famous App</button>
+      <ol class="gate__steps" data-gate-steps></ol>
+      <p class="gate__note" data-gate-note></p>
+    </div>
+  </section>
+
   <div class="phone" id="app">
     <header class="topbar">
       <span class="status-dot" data-status>…</span>

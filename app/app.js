@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '8';
+  const BUILD = '9';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -413,12 +413,67 @@
       <p class="pd__small">Funziona da Safari. Se hai aperto questa pagina da Instagram o WhatsApp, prima aprila in Safari.</p>`);
   }
 
+  // ---------- Schermata di installazione (browser del telefono) ----------
+
+  const ICONS_GATE = {
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    addHome: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>',
+    dotsV: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>',
+  };
+
+  function isAndroid() {
+    return /Android/i.test(root.navigator.userAgent);
+  }
+
+  // Browser interni di Instagram, Facebook, TikTok…: da lì non si può aggiungere alla Home
+  function isInAppBrowser() {
+    return /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Line\/|Snapchat/i.test(root.navigator.userAgent);
+  }
+
+  function shouldGate() {
+    return !isStandalone() && (isIOS() || isAndroid());
+  }
+
+  function gateSteps() {
+    const steps = [];
+    if (isInAppBrowser()) {
+      steps.push(`Tocca ${ICONS_GATE.dots} in alto e scegli <strong>Apri nel browser</strong>${isIOS() ? ' (Safari)' : ''}.`);
+    }
+    if (isIOS()) {
+      steps.push(`Tocca <strong>Condividi</strong> ${ICONS_GATE.share} nella barra di Safari. Se non lo vedi, tocca prima ${ICONS_GATE.dots}.`);
+      steps.push(`Scorri e scegli <strong>Aggiungi alla schermata Home</strong> ${ICONS_GATE.addHome}.`);
+      steps.push('Tocca <strong>Aggiungi</strong> in alto a destra.');
+    } else {
+      steps.push(`Tocca ${ICONS_GATE.dotsV} in alto a destra in Chrome.`);
+      steps.push('Scegli <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.');
+      steps.push('Conferma con <strong>Installa</strong>.');
+    }
+    steps.push('Apri <strong>Famous App</strong> dalla schermata Home.');
+    return steps;
+  }
+
+  function renderGate() {
+    const gate = $('[data-gate]');
+    $('[data-gate-steps]').innerHTML = gateSteps()
+      .map((s, i) => `<li><span class="gate__n">${i + 1}</span><span>${s}</span></li>`).join('');
+    $('[data-gate-install]').hidden = !installPrompt;
+    $('[data-gate-note]').textContent = installPrompt
+      ? 'Oppure segui questi passaggi:'
+      : 'Si installa gratis, senza App Store, e occupa pochissimo spazio.';
+    if (installPrompt) $('[data-gate-steps]').before($('[data-gate-note]'));
+    gate.hidden = false;
+    document.documentElement.classList.add('is-gated');
+  }
+
   function setupInstall() {
     root.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       installPrompt = e;
       renderInstall();
+      if (shouldGate()) renderGate();
     });
+    if (shouldGate()) renderGate();
     root.addEventListener('appinstalled', () => { installPrompt = null; renderInstall(); });
     renderInstall();
   }
@@ -476,7 +531,7 @@
       else if (t.hasAttribute('data-resume')) showPortal();
     });
     document.addEventListener('click', (e) => {
-      if (e.target.closest('[data-install-go]')) install();
+      if (e.target.closest('[data-install-go],[data-gate-install]')) install();
       if (e.target.closest('[data-install-dismiss]')) {
         root.localStorage.setItem(INSTALL_DISMISSED, '1');
         renderInstall();
