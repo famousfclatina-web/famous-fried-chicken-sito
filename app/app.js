@@ -422,6 +422,22 @@
     renderInstall();
   }
 
+  // iOS 26, app aperta dalla Home: l'altezza della pagina è più corta dello schermo.
+  // Si usa l'altezza vera dello schermo (in verticale), solo se è più grande di quella che dà Safari.
+  function fitIOSStandalone() {
+    if (!isIOS() || !isStandalone()) return;
+    const docEl = document.documentElement;
+    docEl.classList.add('ios-standalone');
+    const update = () => {
+      const portrait = root.innerHeight >= root.innerWidth;
+      const screenH = portrait ? Math.max(root.screen.width, root.screen.height) : Math.min(root.screen.width, root.screen.height);
+      docEl.style.setProperty('--app-h', `${Math.max(screenH, root.innerHeight)}px`);
+    };
+    update();
+    root.addEventListener('resize', update);
+    root.addEventListener('orientationchange', () => setTimeout(update, 300));
+  }
+
   function registerServiceWorker() {
     const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if (!('serviceWorker' in root.navigator) || !secure) return;
@@ -487,6 +503,7 @@
   }
 
   function init() {
+    fitIOSStandalone();
     bindLinks();
     renderStatus();
     renderHome();

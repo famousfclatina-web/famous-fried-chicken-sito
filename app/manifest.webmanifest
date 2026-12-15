@@ -1,7 +1,7 @@
 {
   "id": "/app/",
-  "name": "Famous Fried Chicken",
-  "short_name": "Famous",
+  "name": "Famous App",
+  "short_name": "Famous App",
   "description": "Menu, ordini, offerte e Famous Card di Famous Fried Chicken Latina.",
   "lang": "it",
   "start_url": "./#/home",

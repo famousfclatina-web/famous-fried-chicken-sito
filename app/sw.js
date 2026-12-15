@@ -2,7 +2,7 @@
    - Codice e dati del menu: prima la rete (così prezzi e disponibilità sono sempre quelli di oggi), cache se offline.
    - Foto e font: prima la cache, poi la rete.
    - Qromo e gli altri siti esterni non passano di qui: gli ordini vanno sempre in diretta. */
-const VERSION = 'famous-app-v3';
+const VERSION = 'famous-app-v4';
 const SHELL = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/apple-touch-icon-red.png',
   './icons/wordmark-app.png',
   '../assets/css/brand.css',
   '../assets/js/menu-data.js',

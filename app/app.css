@@ -18,6 +18,10 @@ body {
   background: var(--cream);
   overflow: hidden;
 }
+/* App aperta dalla Home su iPhone: iOS 26 accorcia la pagina dell'altezza della barra di stato
+   e lascia una fascia vuota in fondo. app.js misura lo schermo vero e lo mette in --app-h. */
+html.ios-standalone .phone { bottom: auto; height: var(--app-h, 100%); }
+
 @media (max-width: 440px) {
   /* Sotto la barra delle schede (zona della barra Home di iPhone) lo stesso bianco della barra */
   html, body { background: #fff; }
@@ -308,7 +312,8 @@ body[data-tab="ordina"] .screens { overflow: hidden; padding-bottom: 0; }
 /* ---------- Barra in basso ---------- */
 .tabbar {
   display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
-  padding: 6px 6px max(8px, env(safe-area-inset-bottom));
+  /* le scritte stanno appena sopra la barretta Home dell'iPhone, come nelle app native */
+  padding: 6px 6px max(8px, calc(env(safe-area-inset-bottom) - 12px));
   background: #fff; border-top: 3px solid var(--navy);
   position: relative; z-index: 6;
 }
