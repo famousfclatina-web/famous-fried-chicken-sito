@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '14';
+  const BUILD = '15';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -152,6 +152,7 @@
           <img src="${esc(asset(item.image))}" alt="" loading="lazy" width="320" height="320">
           <span class="item__plus">${ICON.plus}</span>
         </span>
+        <span class="item__fav${isFav(item.id) ? ' is-on' : ''}" data-fav="${item.id}" role="button" tabindex="0" aria-label="Preferito" aria-pressed="${isFav(item.id)}">${HEART}</span>
       </button>`;
   }
 
@@ -240,6 +241,7 @@
         <img class="pd__img" src="${esc(asset(item.image))}" alt="${esc(item.name)}" width="640" height="640">
         ${cat ? `<p class="kicker">${esc(cat.name)}</p>` : ''}
         <h2 id="sheet-title" class="display pd__name">${esc(item.name)} ${spice(item.spice)}</h2>
+        <button class="fav-btn${isFav(item.id) ? ' is-on' : ''}" type="button" data-fav="${item.id}" data-fav-label="1" aria-pressed="${isFav(item.id)}">${HEART}<span>${isFav(item.id) ? 'Nei preferiti' : 'Aggiungi ai preferiti'}</span></button>
         ${item.description ? `<p class="pd__desc">${esc(item.description)}</p>` : ''}
         ${options ? `<div class="pd__box"><p class="pd__label">Puoi personalizzarlo</p><ul class="pd__opts" role="list">${options}</ul></div>` : ''}
         <div class="pd__box">
@@ -355,7 +357,7 @@
       <div class="deal-how">
         <p class="deal-how__title">Come si usa</p>
         <ol>
-          <li>Ogni giorno alle ${esc(F.hour)} trovi qui l'offerta, e ti arriva la notifica se hai la card nel Wallet.</li>
+          <li>Ogni giorno alle ${esc(F.hour)} trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la card nel Wallet.</li>
           <li>Vieni da Famous in Via Oberdan: l'offerta vale solo in negozio, per quel giorno.</li>
           <li>In cassa fai scansionare la tua <strong>Famous Card</strong> o <strong>Student Card</strong>.</li>
         </ol>
@@ -496,6 +498,327 @@
       if (!msg) { msg = document.createElement('p'); msg.className = 'page-sheet__error'; btn.after(msg); }
       msg.textContent = navigator.onLine ? 'Invio non riuscito. Riprova tra poco.' : 'Sei offline: collegati a internet e riprova.';
     }
+  }
+
+  // ---------- Le mie carte: Famous Card e Student Card collegate all'app (stessi dati del Wallet) ----------
+
+  const CARDS_KEY = 'famous.carte';
+  const KIND_LABEL = { fidelity: 'Famous Card', student: 'Student Card' };
+  const store = {
+    get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; } },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* modalità privata */ } },
+  };
+  const myCards = () => store.get(CARDS_KEY, {});
+  const wcardTemplates = {};
+
+  async function api(path, opts = {}) {
+    const res = await fetch(C.links.cardApi + path, {
+      ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(data.error || `Errore ${res.status}`); e.status = res.status; throw e; }
+    return data;
+  }
+
+  function saveCard(data) {
+    const all = myCards();
+    all[data.kind] = { code: data.code, data, at: Date.now() };
+    store.set(CARDS_KEY, all);
+  }
+
+  async function refreshCards() {
+    const all = myCards();
+    await Promise.all(Object.keys(all).map(async (kind) => {
+      try {
+        saveCard(await api(`/carta/${encodeURIComponent(all[kind].code)}`));
+      } catch (e) {
+        if (e.status === 404) { const cur = myCards(); delete cur[kind]; store.set(CARDS_KEY, cur); }   // carta eliminata
+      }
+    }));
+    renderCards();
+    renderHello();
+  }
+
+  const itDate = (iso) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('/') : iso || '');
+  const firstName = () => { const c = myCards(); return ((c.fidelity || c.student || {}).data || {}).firstName || ''; };
+
+  function rewardEmoji(name) {
+    const n = (name || '').toLowerCase();
+    if (/maglietta|cappello/.test(n)) return '👕';
+    if (/maxi/.test(n)) return '🍗';
+    if (/combo|menu|menù/.test(n)) return '🍔';
+    if (/panino|burger/.test(n)) return '🍔';
+    if (/waffle|patatin|fries/.test(n)) return '🍟';
+    return '🎁';
+  }
+
+  function liveCard(kind, d) {
+    const famous = kind === 'fidelity';
+    return `
+      <div class="wcard wcard--${famous ? 'famous' : 'student'} wcard--live" data-wcard="${kind}">
+        <span class="wcard__head">
+          <img class="wcard__lockup" src="img/card-lockup-${famous ? 'famous' : 'student'}.png" alt="${KIND_LABEL[kind]}" width="640" height="200">
+          <span class="wcard__field">${famous
+            ? `<small>PUNTI</small><b>${Number(d.points || 0)}</b>`
+            : `<small>SCONTO</small><b>${esc(String(d.discount || '20%'))}</b>`}</span>
+        </span>
+        <img class="wcard__strip" src="img/card-strip-${famous ? 'famous' : 'student'}.png" alt="" width="750" height="246">
+        <span class="wcard__foot">
+          <span class="wcard__field wcard__field--left"><small>${famous ? 'TITOLARE' : (d.validUntil ? 'VALIDA FINO AL' : 'TITOLARE')}</small>
+            <b>${esc(famous || !d.validUntil ? `${d.firstName} ${d.lastName}` : itDate(d.validUntil))}</b></span>
+          <button class="wcard__cta wcard__cta--qr" type="button" data-show-qr="${kind}">Mostra QR</button>
+        </span>
+        ${d.valid === false ? '<span class="wcard__invalid">Carta non attiva: chiedi in cassa</span>' : ''}
+      </div>`;
+  }
+
+  function renderCards() {
+    const all = myCards();
+    ['fidelity', 'student'].forEach((kind) => {
+      const el = $(`[data-wcard="${kind}"]`);
+      if (!el) return;
+      if (!wcardTemplates[kind]) wcardTemplates[kind] = el.outerHTML;
+      el.outerHTML = all[kind] ? liveCard(kind, all[kind].data) : wcardTemplates[kind];
+    });
+    const f = all.fidelity && all.fidelity.data;
+    const st = all.student && all.student.data;
+    let html = '';
+    if (f) {
+      const pts = Number(f.points || 0);
+      const next = f.nextPoints ? Math.min(100, Math.round((pts / f.nextPoints) * 100)) : 100;
+      html += `
+        <section class="rewards" aria-labelledby="rewards-title">
+          <div class="rewards__head">
+            <h2 id="rewards-title" class="display rewards__title">I tuoi <span class="script">premi</span></h2>
+            <span class="rewards__pts"><b>${pts}</b> punti</span>
+          </div>
+          ${f.nextReward ? `<div class="rewards__next"><p>${esc(f.nextReward)}</p><span class="bar"><i style="width:${next}%"></i></span></div>` : ''}
+          <ul class="rewards__list" role="list">
+            ${(f.rewards || []).map((r) => `
+              <li class="reward${r.ready ? ' is-ready' : ''}">
+                <span class="reward__icon" aria-hidden="true">${rewardEmoji(r.name)}</span>
+                <span class="reward__text"><b>${esc(r.name)}</b><small>${r.points} punti</small></span>
+                <span class="reward__state">${r.ready ? 'Pronto: riscattalo in cassa' : `Mancano ${r.missing} punti`}</span>
+              </li>`).join('')}
+          </ul>
+          ${f.message ? `<div class="card-msg"><p class="card-msg__label">Comunicazioni</p><p>${esc(f.message)}</p></div>` : ''}
+        </section>`;
+    }
+    if (st) {
+      html += `
+        <section class="card-info" aria-label="La tua Student Card">
+          <p class="card-info__title">La tua Student Card</p>
+          <dl>
+            <div><dt>Titolare</dt><dd>${esc(`${st.firstName} ${st.lastName}`)}</dd></div>
+            ${st.school ? `<div><dt>Istituto</dt><dd>${esc(st.school)}</dd></div>` : ''}
+            ${st.studyYear ? `<div><dt>Anno di studi</dt><dd>${esc(st.studyYear)}</dd></div>` : ''}
+            ${st.validUntil ? `<div><dt>Valida fino al</dt><dd>${esc(itDate(st.validUntil))}</dd></div>` : ''}
+          </dl>
+          ${!f && st.message ? `<div class="card-msg"><p class="card-msg__label">Comunicazioni</p><p>${esc(st.message)}</p></div>` : ''}
+        </section>`;
+    }
+    if (f || st) {
+      html += `<p class="card-extra__links">${Object.keys(all).map((k) => `
+        <button type="button" data-unlink-card="${k}">Scollega la ${KIND_LABEL[k]}</button>`).join(' · ')}</p>`;
+    }
+    $('[data-card-extra]').innerHTML = html;
+    const missing = ['fidelity', 'student'].filter((k) => !all[k]);
+    const btn = $('[data-link-card]');
+    btn.hidden = !missing.length;
+    btn.innerHTML = missing.length === 2
+      ? "<strong>Hai già la card?</strong> Collegala all'app per vedere punti, premi e QR"
+      : `<strong>Hai anche la ${KIND_LABEL[missing[0]]}?</strong> Collegala all'app`;
+  }
+
+  function linkCardSheet(kind) {
+    const all = myCards();
+    const pick = kind || (all.fidelity ? 'student' : 'fidelity');
+    openSheet(`
+      <form class="link-form" data-link-form novalidate>
+        <h2 id="sheet-title" class="display sheet__title">Collega la tua <span class="script">card</span></h2>
+        <p class="link-form__lead">Usa gli stessi dati che hai inserito quando hai fatto la carta.</p>
+        <div class="seg" role="radiogroup" aria-label="Quale carta">
+          ${['fidelity', 'student'].map((k) => `
+            <label class="seg__opt"><input type="radio" name="kind" value="${k}" ${k === pick ? 'checked' : ''}><span>${KIND_LABEL[k]}</span></label>`).join('')}
+        </div>
+        <label class="f-field"><span class="f-label">Telefono</span>
+          <span class="phone-row">
+            <select class="f-input" name="prefix" aria-label="Prefisso">
+              ${['+39', '+41', '+33', '+49', '+34', '+44', '+40', '+355', '+380', '+1'].map((p) => `<option>${p}</option>`).join('')}
+            </select>
+            <input class="f-input" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required>
+          </span></label>
+        <label class="f-field"><span class="f-label">Nome</span><input class="f-input" name="first_name" autocomplete="given-name" required></label>
+        <label class="f-field"><span class="f-label">Cognome</span><input class="f-input" name="last_name" autocomplete="family-name" required></label>
+        <label class="f-field"><span class="f-label">Data di nascita</span><input class="f-input" name="birth_date" type="date" autocomplete="bday" required></label>
+        <p class="page-sheet__error" data-link-error role="alert"></p>
+        <button class="btn" type="submit">Collega la card</button>
+        <p class="f-note">Non l'hai ancora? <a data-link-new href="${esc(C.links[pick === 'student' ? 'studentCard' : 'famousCard'])}" target="_blank" rel="noopener">Falla gratis in un minuto</a></p>
+      </form>`);
+  }
+
+  async function submitLinkForm(form) {
+    const data = Object.fromEntries(new FormData(form));
+    const err = form.querySelector('[data-link-error]');
+    const btn = form.querySelector('[type=submit]');
+    if (!data.phone || !data.first_name || !data.last_name || !data.birth_date) {
+      err.textContent = 'Compila tutti i campi.';
+      return;
+    }
+    err.textContent = '';
+    btn.disabled = true; btn.textContent = 'Un attimo…';
+    try {
+      const card = await api('/collega', { method: 'POST', body: JSON.stringify(data) });
+      saveCard(card);
+      closeSheet();
+      renderCards();
+      renderHello();
+      syncPush();
+    } catch (e) {
+      err.textContent = navigator.onLine ? e.message : 'Sei offline: collegati a internet e riprova.';
+      btn.disabled = false; btn.textContent = 'Collega la card';
+    }
+  }
+
+  function unlinkCard(kind) {
+    if (!window.confirm(`Scollegare la ${KIND_LABEL[kind]} da questa app? La carta resta valida e nel Wallet.`)) return;
+    const all = myCards();
+    delete all[kind];
+    store.set(CARDS_KEY, all);
+    renderCards();
+    renderHello();
+    syncPush();
+  }
+
+  function qrSheet(kind) {
+    const c = myCards()[kind];
+    if (!c) return;
+    const d = c.data;
+    // il QR arriva dal server delle carte: prendo solo l'elemento <svg>
+    const svg = new DOMParser().parseFromString(d.qr || '', 'image/svg+xml').querySelector('svg');
+    if (svg) { svg.querySelectorAll('script,foreignObject').forEach((n) => n.remove()); svg.removeAttribute('width'); svg.removeAttribute('height'); }
+    openSheet(`
+      <div class="qr-sheet">
+        <h2 id="sheet-title" class="display sheet__title">${KIND_LABEL[kind]}</h2>
+        <div class="qr-sheet__code">${svg ? svg.outerHTML : ''}</div>
+        <p class="qr-sheet__name">${esc(`${d.firstName} ${d.lastName}`)}</p>
+        <p class="qr-sheet__hint">Fai scansionare questo codice in cassa${kind === 'fidelity' ? ': i punti arrivano da soli' : ''}.</p>
+        <p class="qr-sheet__small">Codice card ${esc(d.code)}</p>
+      </div>`);
+  }
+
+  function renderHello() {
+    const name = firstName();
+    $('[data-hello]').innerHTML = name
+      ? `Ciao <span class="script is-name">${esc(name)}</span>, che fame hai?`
+      : 'Che fame <span class="script">hai</span> oggi?';
+  }
+
+  // ---------- Notifiche dall'app (Famous Days alle 12:00, e quelle della carta se è collegata) ----------
+
+  const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+    && (isStandalone() || !isIOS());
+  const b64ToBytes = (b64) => {
+    const s = atob((b64 + '='.repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(s, (ch) => ch.charCodeAt(0));
+  };
+
+  async function currentSub() {
+    if (!pushSupported()) return null;
+    const reg = await navigator.serviceWorker.ready;
+    return reg.pushManager.getSubscription();
+  }
+
+  async function renderPushRow() {
+    const row = $('[data-push-row]');
+    if (!pushSupported()) { row.hidden = true; return; }
+    row.hidden = false;
+    const btn = $('[data-push-toggle]');
+    const sub = await currentSub().catch(() => null);
+    if (Notification.permission === 'denied') btn.textContent = 'Notifiche bloccate: attivale dalle Impostazioni';
+    else btn.textContent = sub ? 'Notifiche attive · tocca per toglierle' : 'Attiva le notifiche delle offerte';
+    btn.classList.toggle('is-on', !!sub);
+  }
+
+  function linkedCode() {
+    const c = myCards();
+    return (c.fidelity || c.student || {}).code || '';
+  }
+
+  async function sendSub(sub) {
+    await api('/notifiche', { method: 'POST', body: JSON.stringify({ sub: sub.toJSON(), code: linkedCode() }) });
+  }
+
+  async function togglePush() {
+    const btn = $('[data-push-toggle]');
+    try {
+      const sub = await currentSub();
+      if (sub) {
+        await api('/notifiche/via', { method: 'POST', body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {});
+        await sub.unsubscribe();
+      } else {
+        if (Notification.permission === 'denied') {
+          openSheet(`<h2 id="sheet-title" class="display sheet__title">Notifiche <span class="script">bloccate</span></h2>
+            <p>Le hai bloccate per Famous App. Su iPhone: Impostazioni → Notifiche → Famous App → Consenti notifiche.
+            Su Android: tieni premuta l'icona → Info app → Notifiche.</p>`);
+          return;
+        }
+        btn.textContent = 'Un attimo…';
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { renderPushRow(); return; }
+        const { key } = await api('/notifiche/chiave');
+        const reg = await navigator.serviceWorker.ready;
+        const fresh = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+        await sendSub(fresh);
+      }
+    } catch (e) {
+      btn.textContent = navigator.onLine ? 'Non riuscito: riprova' : 'Sei offline: riprova';
+      setTimeout(renderPushRow, 2500);
+      return;
+    }
+    renderPushRow();
+  }
+
+  // Dopo aver collegato o scollegato una carta, l'abbonamento passa alla carta giusta (o ai soli Famous Days)
+  async function syncPush() {
+    const sub = await currentSub().catch(() => null);
+    if (sub) sendSub(sub).catch(() => {});
+  }
+
+  // ---------- Preferiti (salvati sul telefono) ----------
+
+  const FAV_KEY = 'famous.preferiti';
+  const favs = () => store.get(FAV_KEY, []);
+  const isFav = (id) => favs().includes(Number(id));
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.6 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
+
+  function toggleFav(id) {
+    id = Number(id);
+    const list = favs();
+    const i = list.indexOf(id);
+    if (i >= 0) list.splice(i, 1); else list.unshift(id);
+    store.set(FAV_KEY, list);
+    $$(`[data-fav="${id}"]`).forEach((b) => {
+      b.classList.toggle('is-on', i < 0);
+      b.setAttribute('aria-pressed', String(i < 0));
+      if (b.dataset.favLabel) b.lastChild.textContent = i < 0 ? 'Nei preferiti' : 'Aggiungi ai preferiti';
+    });
+    renderFavs();
+  }
+
+  function renderFavs() {
+    const items = favs().map((id) => L.findItem(M, id)).filter(Boolean);
+    $('[data-fav-block]').hidden = !items.length;
+    $('[data-favs]').innerHTML = items.map(miniCard).join('');
+    let sec = $('[data-sec="preferiti"]');
+    let chip = $('[data-cat="preferiti"]');
+    if (!items.length) { if (sec) sec.remove(); if (chip) chip.remove(); return; }
+    if (!chip) {
+      $('[data-cats]').insertAdjacentHTML('afterbegin', `<a class="cat cat--fav" href="#/menu/preferiti" data-cat="preferiti">${HEART} Preferiti</a>`);
+    }
+    const html = `<h2 class="display menu-sec__title">I tuoi <span class="script">preferiti</span></h2>${items.map(itemRow).join('')}`;
+    if (sec) sec.innerHTML = html;
+    else $('[data-menu]').insertAdjacentHTML('afterbegin', `<section class="menu-sec" id="cat-preferiti" data-sec="preferiti">${html}</section>`);
   }
 
   // ---------- Minimappa delle sedi ----------
@@ -779,7 +1102,7 @@
       screens.scrollTop = 0;
     }
     closeSheet();
-    if (tab === 'card') setTimeout(prefetchPages, 400);
+    if (tab === 'card') { setTimeout(prefetchPages, 400); renderPushRow(); if (Object.keys(myCards()).length) refreshCards(); }
     if (tab === 'offerte' && famousDaysState().kind === 'live') markOfferSeen();
   }
 
@@ -792,18 +1115,24 @@
 
   function bindEvents() {
     document.addEventListener('submit', (e) => {
+      if (e.target.matches('[data-link-form]')) { e.preventDefault(); submitLinkForm(e.target); return; }
       const form = e.target.closest('[data-app-form]');
       if (!form) return;
       e.preventDefault();
       sendForm(form);
     });
     document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume]');
+      const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-fav],[data-show-qr],[data-link-card],[data-unlink-card],[data-push-toggle],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume]');
       if (!t) return;
       if (t.dataset.item) itemSheet(L.findItem(M, t.dataset.item));
       else if (t.dataset.offer) offerSheet();
       else if (t.dataset.startOrder) startOrder(t.dataset.startOrder);
       else if (t.hasAttribute('data-open-allergens')) allergensSheet();
+      else if (t.dataset.fav) { e.preventDefault(); e.stopPropagation(); toggleFav(t.dataset.fav); }
+      else if (t.dataset.showQr) { e.preventDefault(); qrSheet(t.dataset.showQr); }
+      else if (t.hasAttribute('data-link-card')) linkCardSheet();
+      else if (t.dataset.unlinkCard) unlinkCard(t.dataset.unlinkCard);
+      else if (t.hasAttribute('data-push-toggle')) togglePush();
       else if (t.hasAttribute('data-open-map')) openMap();
       else if (t.dataset.openPage) openPage(t.dataset.openPage);
       else if (t.hasAttribute('data-map-list')) $('[data-sedi]').hidden = false;
@@ -831,7 +1160,16 @@
     renderMenu();
     renderOffers();
     setInterval(renderOffers, 30 * 1000);   // alle 12:00 l'offerta compare da sola
+    renderFavs();
+    renderCards();
+    renderHello();
+    if (Object.keys(myCards()).length) refreshCards();
     bindEvents();
+    document.addEventListener('change', (e) => {       // modulo "Collega la card": il link "falla gratis" segue la carta scelta
+      if (e.target.name === 'kind' && e.target.closest('[data-link-form]')) {
+        $('[data-link-new]').href = C.links[e.target.value === 'student' ? 'studentCard' : 'famousCard'];
+      }
+    });
     setupInstall();
     registerServiceWorker();
     route();

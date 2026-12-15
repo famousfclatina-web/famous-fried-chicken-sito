@@ -50,7 +50,7 @@
       <section class="screen" data-screen="home" aria-label="Home">
         <div class="hello">
           <p class="kicker">Latina · Via G. Oberdan 35/37</p>
-          <h1 class="display hello__title">Che fame <span class="script">hai</span> oggi?</h1>
+          <h1 class="display hello__title" data-hello>Che fame <span class="script">hai</span> oggi?</h1>
         </div>
 
         <div class="today" data-today hidden></div>
@@ -84,6 +84,14 @@
               <span>A casa tua con Deliveroo</span>
             </button>
           </div>
+        </section>
+
+        <section class="block" aria-labelledby="fav-title" data-fav-block hidden>
+          <div class="block__head">
+            <h2 id="fav-title" class="block__title display">I tuoi <span class="script">preferiti</span></h2>
+            <a class="block__more" href="#/menu/preferiti">Vedi tutti</a>
+          </div>
+          <div class="hscroll" data-favs></div>
         </section>
 
         <section class="block" aria-labelledby="best-title">
@@ -208,7 +216,7 @@
         <div class="screen-head">
           <h1 class="display screen-head__title">La tua <span class="script">card</span></h1>
         </div>
-        <a class="wcard wcard--famous" data-link="famousCard" target="_blank" rel="noopener" aria-label="Ottieni la Famous Card">
+        <a class="wcard wcard--famous" data-wcard="fidelity" data-link="famousCard" target="_blank" rel="noopener" aria-label="Ottieni la Famous Card">
           <span class="wcard__head">
             <img class="wcard__lockup" src="img/card-lockup-famous.png" alt="Famous Card" width="640" height="200">
             <span class="wcard__field"><small>PUNTI</small><b>★</b></span>
@@ -220,7 +228,7 @@
           </span>
         </a>
 
-        <a class="wcard wcard--student" data-link="studentCard" target="_blank" rel="noopener" aria-label="Ottieni la Student Card">
+        <a class="wcard wcard--student" data-wcard="student" data-link="studentCard" target="_blank" rel="noopener" aria-label="Ottieni la Student Card">
           <span class="wcard__head">
             <img class="wcard__lockup" src="img/card-lockup-student.png" alt="Student Card" width="640" height="200">
             <span class="wcard__field"><small>SCONTO</small><b>20%</b></span>
@@ -232,7 +240,13 @@
           </span>
         </a>
 
+        <div class="card-extra" data-card-extra></div>
+        <button class="link-card" type="button" data-link-card>
+          <strong>Hai già la card?</strong> Collegala all'app per vedere punti, premi e QR
+        </button>
+
         <ul class="list" role="list">
+          <li data-push-row hidden><button type="button" data-push-toggle>Attiva le notifiche</button></li>
           <li data-install-row hidden><button type="button" data-install-go>Installa l'app sul telefono</button></li>
           <li><button type="button" data-open-allergens>Allergeni prodotto per prodotto</button></li>
           <li><button type="button" data-open-map>Indicazioni per il locale</button></li>

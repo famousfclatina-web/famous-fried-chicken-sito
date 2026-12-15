@@ -7,6 +7,7 @@ window.FFC_APP = {
     deliveroo: 'https://deliveroo.it/en/menu/roma/latina/famous-fried-chicken-latina',
     famousCard: 'https://card.famousfriedchicken.it/famouscard',
     studentCard: 'https://card.famousfriedchicken.it/studentcard',
+    cardApi: 'https://card.famousfriedchicken.it/api/app',     // carta collegata, punti, QR, notifiche
     instagram: 'https://www.instagram.com/famousfriedchicken.it/',
     tiktok: 'https://www.tiktok.com/@famousfriedchicken.it',
     allergeniPdf: '../allergeni.pdf',

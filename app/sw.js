@@ -2,7 +2,7 @@
    - Codice e dati del menu: prima la rete (così prezzi e disponibilità sono sempre quelli di oggi), cache se offline.
    - Foto e font: prima la cache, poi la rete.
    - Qromo e gli altri siti esterni non passano di qui: gli ordini vanno sempre in diretta. */
-const VERSION = 'famous-app-v14';
+const VERSION = 'famous-app-v15';
 const SHELL = [
   './',
   './index.html',
@@ -14,6 +14,10 @@ const SHELL = [
   './icons/icon-512.png',
   './icons/apple-touch-icon-red.png',
   './icons/wordmark-app.png',
+  './img/card-lockup-famous.png',
+  './img/card-lockup-student.png',
+  './img/card-strip-famous.png',
+  './img/card-strip-student.png',
   '../assets/css/brand.css',
   '../assets/js/menu-data.js',
   '../assets/js/allergens-data.js',
@@ -73,4 +77,26 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // Qromo, Deliveroo, Maps: sempre dalla rete
   event.respondWith(isStatic(url) ? cacheFirst(request) : networkFirst(request));
+});
+
+// Notifiche dell'app: Famous Days alle 12:00 e, con la carta collegata, le comunicazioni della carta
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
+  event.waitUntil(self.registration.showNotification(data.title || 'Famous', {
+    body: data.body || '',
+    icon: './icons/icon-192.png',
+    badge: './icons/icon-192.png',
+    data: { url: /^\/app\//.test(data.url || '') ? data.url : '/app/#/home' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data && event.notification.data.url || '/app/#/home', self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => c.url.includes('/app/'));
+    if (open) { open.navigate(target).catch(() => {}); return open.focus(); }
+    return self.clients.openWindow(target);
+  }));
 });

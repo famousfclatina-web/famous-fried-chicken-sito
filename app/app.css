@@ -567,3 +567,76 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
 .today__clock { font-family: var(--font-display); font-size: 1.6rem; color: var(--yellow); }
 .tab { position: relative; }
 .tab > .tab__badge { top: 2px; right: calc(50% - 20px); width: 12px; height: 12px; }
+
+/* ---------- Carte collegate: punti, premi, QR ---------- */
+.wcard--live { position: relative; }
+.wcard__cta--qr { border: 0; cursor: pointer; font-family: inherit; }
+.wcard__invalid { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: var(--cream); color: var(--red); font-weight: 800; font-size: 0.78rem; }
+.link-card {
+  display: block; width: 100%; margin: 4px 0 18px; padding: 12px 14px; text-align: left; cursor: pointer;
+  background: #fff; color: var(--navy); border: 2.5px dashed var(--navy); border-radius: var(--radius-m); font: inherit; font-size: 0.9rem;
+}
+.link-card strong { color: var(--red); }
+.rewards { margin: 6px 0 18px; padding: 16px; background: #fff; border: 2.5px solid var(--navy); border-radius: var(--radius-m); box-shadow: 3px 3px 0 var(--navy); }
+.rewards__head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.rewards__title { font-size: 1.7rem; margin: 0; }
+.rewards__pts { font-weight: 800; color: var(--navy-soft); }
+.rewards__pts b { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; color: var(--red); }
+.rewards__next { margin: 10px 0 4px; }
+.rewards__next p { margin: 0 0 6px; font-size: 0.86rem; font-weight: 700; }
+.bar { display: block; height: 10px; border-radius: 999px; background: var(--cream); border: 2px solid var(--navy); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--yellow); border-radius: 999px; }
+.rewards__list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.reward { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+  padding: 10px 12px; border-radius: 14px; background: var(--cream); border: 2px solid rgba(41, 36, 88, 0.15); color: var(--navy-soft); }
+.reward__icon { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #e9e6ee; font-size: 1.25rem; filter: grayscale(1); opacity: 0.7; }
+.reward__text b { display: block; font-size: 0.95rem; }
+.reward__text small { font-size: 0.75rem; }
+.reward__state { font-size: 0.75rem; font-weight: 800; }
+.reward.is-ready { background: var(--yellow); border-color: var(--navy); color: var(--navy); }
+.reward.is-ready .reward__icon { background: var(--cream); filter: none; opacity: 1; }
+.reward.is-ready .reward__state { color: var(--red); text-transform: uppercase; font-style: italic; }
+.card-msg { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--navy); color: var(--cream); }
+.card-msg p { margin: 0; font-size: 0.88rem; }
+.card-msg__label { font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.7rem !important; letter-spacing: 0.05em; color: var(--yellow); margin-bottom: 4px !important; }
+.card-info { margin: 6px 0 18px; padding: 16px; background: #fff; border: 2.5px solid var(--navy); border-radius: var(--radius-m); }
+.card-info__title { margin: 0 0 8px; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.78rem; color: var(--red); }
+.card-info dl { margin: 0; display: grid; gap: 6px; }
+.card-info dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; border-bottom: 1px dashed rgba(41, 36, 88, 0.2); padding-bottom: 6px; }
+.card-info dt { color: var(--navy-soft); }
+.card-info dd { margin: 0; font-weight: 800; text-align: right; }
+.card-extra__links { margin: -6px 0 16px; text-align: center; font-size: 0.8rem; color: var(--navy-soft); }
+.card-extra__links button { background: none; border: 0; padding: 4px; font: inherit; color: var(--navy-soft); text-decoration: underline; cursor: pointer; }
+.link-form { display: grid; gap: 14px; }
+.link-form__lead { margin: -6px 0 0; font-size: 0.92rem; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 999px; background: #fff; border: 2px solid var(--navy); }
+.seg__opt input { position: absolute; opacity: 0; pointer-events: none; }
+.seg__opt span { display: block; padding: 9px 6px; border-radius: 999px; text-align: center; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+.seg__opt input:checked + span { background: var(--navy); color: var(--cream); }
+.seg__opt input:focus-visible + span { outline: 3px solid var(--yellow); }
+.phone-row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; }
+.link-form .btn { width: 100%; }
+.qr-sheet { text-align: center; }
+.qr-sheet .sheet__title { padding-right: 0; }
+.qr-sheet__code { margin: 8px auto 12px; width: min(78vw, 300px); padding: 16px; background: #fff; border: 3px solid var(--navy); border-radius: 20px; }
+.qr-sheet__code svg { display: block; width: 100%; height: auto; }
+.qr-sheet__name { margin: 0; font-family: var(--font-display); text-transform: uppercase; font-size: 1.4rem; }
+.qr-sheet__hint { margin: 6px 0 0; }
+.qr-sheet__small { margin: 8px 0 0; font-size: 0.78rem; color: var(--navy-soft); }
+[data-push-toggle].is-on { color: var(--navy-soft); }
+
+/* ---------- Preferiti ---------- */
+.item { position: relative; }
+.item__fav {
+  position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: 50%; background: rgba(255, 251, 243, 0.92); border: 2px solid var(--navy); cursor: pointer;
+}
+.item__fav svg, .fav-btn svg, .cat--fav svg { width: 17px; height: 17px; fill: none; stroke: var(--navy); stroke-width: 2.2; }
+.item__fav.is-on svg, .fav-btn.is-on svg, .cat--fav svg { fill: var(--red); stroke: var(--red); }
+.fav-btn {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin: 4px 0 10px; padding: 7px 14px;
+  border-radius: 999px; border: 2px solid var(--navy); background: #fff; font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer; color: var(--navy);
+}
+.fav-btn.is-on { background: var(--cream); }
+.cat--fav { display: inline-flex; align-items: center; gap: 6px; }
+.hello__title .script.is-name { margin-right: 0.02em; }
