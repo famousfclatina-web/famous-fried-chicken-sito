@@ -40,7 +40,7 @@ body {
 }
 .topbar__logo { justify-self: center; }
 .topbar__logo img { height: 52px; width: auto; }
-.topbar__map { justify-self: end; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--red); color: var(--cream); border: 2.5px solid var(--cream); }
+.topbar__map { padding: 0; cursor: pointer; justify-self: end; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--red); color: var(--cream); border: 2.5px solid var(--cream); }
 .topbar__map svg { width: 22px; height: 22px; }
 
 .status-dot {
@@ -149,23 +149,23 @@ body[data-tab="ordina"] .screens { overflow: hidden; padding-bottom: 0; }
 .mini__name { font-weight: 800; font-size: 0.9rem; line-height: 1.15; }
 .mini__price { font-weight: 900; color: var(--red); font-size: 0.9rem; }
 
-/* ---------- Famous Card ---------- */
+/* ---------- Box Famous Card in Home: giallo brand identity, scritte blu ---------- */
 .card-teaser {
-  display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 14px;
+  display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 14px;
   margin-top: 26px; padding: 16px;
-  background: var(--navy); color: var(--cream); text-decoration: none;
-  border: 3px solid var(--navy-ink); border-radius: var(--radius-m); box-shadow: 4px 4px 0 var(--yellow);
+  background: var(--yellow); color: var(--navy); text-decoration: none;
+  border: 3px solid var(--navy); border-radius: var(--radius-m); box-shadow: var(--shadow-sticker);
 }
-.card-teaser__logo { width: 84px; }
+.card-teaser__logo { width: 92px; }
 .card-teaser p { margin: 0; }
-.card-teaser__kicker { font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--yellow); }
+.card-teaser__kicker { font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--navy); opacity: 0.8; }
 .card-teaser__title { font-family: var(--font-display); text-transform: uppercase; font-size: 1.3rem; line-height: 1; margin: 2px 0 4px !important; }
-.card-teaser__text { font-size: 0.82rem; opacity: 0.85; }
-.card-teaser__arrow { width: 22px; height: 22px; color: var(--yellow); }
+.card-teaser__text { font-size: 0.82rem; }
+.card-teaser__arrow { width: 22px; height: 22px; color: var(--navy); }
 
 /* ---------- Dove siamo ---------- */
 .where__card { border: 2.5px solid var(--navy); border-radius: var(--radius-m); overflow: hidden; background: #fff; box-shadow: 3px 3px 0 var(--navy); }
-.where__card > img { width: 100%; height: 150px; object-fit: cover; }
+.where__card > img { width: 100%; height: 190px; object-fit: cover; object-position: 50% 30%; }
 .where__body { padding: 14px 16px 16px; }
 .where__addr { margin: 0 0 8px; font-weight: 800; }
 .hours { margin: 0 0 14px; padding: 0; list-style: none; font-size: 0.9rem; }
@@ -270,36 +270,7 @@ body[data-tab="ordina"] .screens { overflow: hidden; padding-bottom: 0; }
 .portal__fallback p { margin: 0; max-width: 30ch; }
 @keyframes wobble { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-6px); } }
 
-/* ---------- Offerte ---------- */
-.offers { display: grid; gap: 14px; }
-.offer {
-  position: relative; display: grid; grid-template-columns: 110px 1fr; text-align: left;
-  padding: 0; overflow: hidden; cursor: pointer; background: #fff;
-  border: 2.5px solid var(--navy); border-radius: var(--radius-m); box-shadow: 3px 3px 0 var(--navy);
-}
-.offer__img img { width: 110px; height: 100%; min-height: 120px; object-fit: cover; border-right: 2.5px dashed var(--navy); }
-.offer__body { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 56px 12px 14px; }
-.offer__title { font-family: var(--font-display); text-transform: uppercase; font-size: 1.25rem; line-height: 1; }
-.offer__text { font-size: 0.82rem; color: var(--navy-soft); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.offer__badge {
-  position: absolute; top: 10px; right: 10px;
-  display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%;
-  background: var(--yellow); border: 2.5px solid var(--navy);
-  font-weight: 900; font-style: italic; font-size: 0.8rem; transform: rotate(-10deg);
-}
-
-/* ---------- Card ---------- */
-.fcard {
-  position: relative; padding: 18px; min-height: 200px;
-  background: var(--navy); color: var(--cream);
-  border-radius: 22px; border: 3px solid var(--navy-ink); box-shadow: 6px 6px 0 var(--red);
-  display: flex; flex-direction: column;
-}
-.fcard__top { display: flex; justify-content: space-between; align-items: start; font-family: var(--font-display); text-transform: uppercase; font-size: 0.95rem; letter-spacing: 0.02em; }
-.fcard__top img { width: 120px; }
-.fcard__script { margin: auto 0 4px; font-size: 2.4rem; color: var(--yellow); line-height: 1; }
-.fcard__text { margin: 0; font-size: 0.88rem; opacity: 0.85; }
-.stack { display: grid; gap: 12px; margin: 22px 0 8px; }
+/* ---------- Card: elenco ---------- */
 .list { list-style: none; margin: 18px 0 0; padding: 0; border-top: 2px solid var(--navy); }
 .list a, .list button {
   display: flex; justify-content: space-between; align-items: center; width: 100%;
@@ -445,3 +416,90 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
   background: var(--red); color: var(--cream); border: 2px solid var(--navy);
   font-weight: 900; font-style: italic;
 }
+
+/* ---------- Offerte in stile McDonald's ---------- */
+.offers { display: grid; gap: 14px; }
+.deal {
+  display: grid; grid-template-columns: 128px 1fr; text-align: left; padding: 0; overflow: hidden; cursor: pointer;
+  background: #fff; border: 2.5px solid var(--navy); border-radius: var(--radius-m); box-shadow: 3px 3px 0 var(--navy);
+}
+.deal__photo { position: relative; display: grid; place-items: center; background: var(--yellow); border-right: 2.5px solid var(--navy); }
+.deal__photo img { width: 112px; height: 112px; object-fit: cover; border-radius: 14px; }
+.deal__badge {
+  position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 999px;
+  background: var(--red); color: var(--cream); border: 2px solid var(--navy);
+  font-weight: 900; font-style: italic; font-size: 0.78rem; transform: rotate(-6deg);
+}
+.deal__body { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px 14px; }
+.deal__title { font-family: var(--font-display); text-transform: uppercase; font-size: 1.3rem; line-height: 1; }
+.deal__price b { font-size: 1.25rem; font-weight: 900; color: var(--red); }
+.deal__price s, .deal-sheet__price s { color: var(--navy-soft); font-size: 0.9rem; margin-left: 4px; }
+.deal__valid { font-size: 0.75rem; color: var(--navy-soft); }
+.deal__cta {
+  margin-top: 6px; padding: 6px 14px; border-radius: 999px; background: var(--navy); color: var(--cream);
+  font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.04em;
+}
+.deal-sheet { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.deal-sheet__photo { width: 100%; display: grid; place-items: center; padding: 16px; background: var(--yellow); border: 3px solid var(--navy); border-radius: 20px; margin-bottom: 14px; }
+.deal-sheet__photo img { width: 180px; height: 180px; object-fit: cover; border-radius: 18px; }
+.deal-sheet__title { font-size: 2.1rem; }
+.deal-sheet__price { margin: 6px 0 0; }
+.deal-sheet__price b { font-size: 1.8rem; font-weight: 900; color: var(--red); }
+.deal-sheet__note { margin: 4px 0 0; color: var(--navy-soft); }
+.deal-code { width: 100%; margin: 16px 0 4px; padding: 16px; background: #fff; border: 3px dashed var(--navy); border-radius: 18px; }
+.deal-code p { margin: 0; }
+.deal-code__label { font-weight: 800; font-size: 0.82rem; }
+.deal-code__value { font-family: var(--font-display); font-size: 2.6rem; letter-spacing: 0.08em; line-height: 1.1; margin: 6px 0 !important; }
+.deal-code__valid { font-size: 0.75rem; color: var(--navy-soft); }
+.deal-sheet .btn { width: 100%; margin-top: 14px; }
+
+/* ---------- Card: come nel Wallet ---------- */
+.wcard {
+  display: block; margin-bottom: 16px; padding: 14px 14px 12px; text-decoration: none; color: var(--cream);
+  border-radius: 16px; box-shadow: 0 10px 24px rgba(29, 29, 69, 0.25);
+}
+.wcard--famous { background: var(--red); }
+.wcard--student { background: var(--navy); color: #fff; }
+.wcard__head { display: flex; justify-content: space-between; align-items: flex-start; }
+.wcard__lockup { width: 150px; height: auto; margin: -8px 0 -6px -2px; }
+.wcard__field { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.wcard__field small { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.08em; opacity: 0.85; }
+.wcard__field b { font-size: 1.35rem; font-weight: 800; }
+.wcard__field--left { align-items: flex-start; }
+.wcard__field--left b { font-size: 0.95rem; }
+.wcard__strip { width: calc(100% + 28px); max-width: none; margin: 8px -14px; aspect-ratio: 750 / 246; object-fit: cover; }
+.wcard__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.wcard__cta {
+  padding: 7px 12px; border-radius: 999px; background: #000; color: #fff; white-space: nowrap;
+  font-size: 0.75rem; font-weight: 800;
+}
+
+/* ---------- Social in fondo ---------- */
+.socials { margin-top: 24px; text-align: center; }
+.socials__title { margin: 0 0 10px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.78rem; color: var(--red); }
+.socials__row { display: flex; justify-content: center; gap: 12px; }
+.social {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
+  background: var(--navy); color: var(--cream); text-decoration: none; font-weight: 800; font-size: 0.88rem;
+}
+.social svg { width: 20px; height: 20px; }
+
+/* ---------- Minimappa delle sedi ---------- */
+.map-box { display: block; width: 100%; padding: 10px; background: #bfe3f0; border: 3px solid var(--navy); border-radius: 20px; cursor: pointer; }
+.map-svg { display: block; width: 100%; height: auto; max-height: 52vh; }
+.map-land path { fill: var(--cream); stroke: var(--navy); stroke-width: 2.4; stroke-linejoin: round; }
+.map-shadow path { fill: var(--navy); }
+.map-pin path { fill: var(--red); stroke: var(--navy); stroke-width: 2; }
+.map-pin text { font-family: var(--font-display); font-size: 15px; fill: var(--navy); paint-order: stroke; stroke: var(--cream); stroke-width: 4px; text-transform: uppercase; }
+.map-pin__pulse { fill: var(--red); opacity: 0.35; transform-origin: 0 0; animation: pin-pulse 1.6s ease-out infinite; }
+@keyframes pin-pulse { from { transform: scale(0.4); opacity: 0.5; } to { transform: scale(2.2); opacity: 0; } }
+.map-hint { margin: 10px 0 0; text-align: center; font-size: 0.85rem; color: var(--navy-soft); }
+.sedi { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.sedi a {
+  display: grid; grid-template-columns: 16px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px;
+  background: #fff; border: 2.5px solid var(--navy); border-radius: 14px; text-decoration: none; box-shadow: 3px 3px 0 var(--navy);
+}
+.sedi b { display: block; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 1.1rem; }
+.sedi small { color: var(--navy-soft); }
+.sedi__pin { width: 14px; height: 14px; border-radius: 50%; background: var(--red); border: 2px solid var(--navy); }
+.sedi__go { font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.72rem; color: var(--red); }

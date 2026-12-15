@@ -47,33 +47,18 @@ window.FFC_APP = {
     },
   ],
 
-  // Offerte in stile coupon. "esempio: true" mostra l'etichetta ESEMPIO: togliere quando l'offerta è vera.
+  // Offerte in stile McDonald's: un prodotto del menu (item = id Qromo) a prezzo scontato.
+  // price in centesimi (0 = gratis); il prezzo pieno barrato arriva dal menu. "esempio: true" mostra l'etichetta ESEMPIO.
   offers: [
-    {
-      id: 'student',
-      title: 'Student Card −20%',
-      text: 'Il 20% di sconto sul pranzo per studenti, tutti i giorni. Si attiva con la Student Card.',
-      image: '../assets/img/photos/amiche.webp',
-      badge: '−20%',
-      cta: { label: 'Attiva la Student Card', link: 'studentCard' },
-    },
-    {
-      id: 'combo-salsa',
-      title: 'Salsa dip in regalo',
-      text: 'Con ogni Combo Menu una salsa dip a scelta in omaggio. Mostra il codice in cassa.',
-      image: '../assets/img/photos/salsa-drip.webp',
-      badge: 'Gratis',
-      code: 'FAMOUSDIP',
-      esempio: true,
-    },
-    {
-      id: 'wings-mercoledi',
-      title: 'Wing Wednesday',
-      text: 'Il mercoledì le wings costano meno. Mostra il codice in cassa o scrivilo nelle note dell\'ordine.',
-      image: '../assets/img/photos/wing.webp',
-      badge: '−1€',
-      code: 'WINGWED',
-      esempio: true,
-    },
+    { id: 'combo', item: 820897, title: 'Combo Menu', price: 890, note: 'Panino + patatine + bibita', code: 'FAMOUS890', validUntil: '31/12/2026', esempio: true },
+    { id: 'wings10', item: 828476, title: 'Wings 10 pezzi', price: 990, note: 'Con la tua glassatura preferita', code: 'WINGS10', validUntil: '31/12/2026', esempio: true },
+    { id: 'tenders6', item: 828529, title: 'Tenders 6 pezzi', price: 550, note: 'Croccanti, da intingere', code: 'TENDER20', validUntil: '31/12/2026', esempio: true },
+    { id: 'fries', item: 820892, title: 'Patatine in regalo', price: 0, note: 'Con qualsiasi chicken burger', code: 'FRIESFREE', validUntil: '31/12/2026', esempio: true },
+  ],
+
+  // Sedi Famous per la minimappa (lat/lon per il segnaposto). Con una sola sede la mappa porta dritta a Google Maps.
+  sedi: [
+    { id: 'latina', city: 'Latina', address: 'Via G. Oberdan 35/37', lat: 41.4676, lon: 12.9037,
+      maps: 'https://maps.google.com/?q=Famous%20Fried%20Chicken%2C%20Via%20G.%20Oberdan%2035%2F37%2C%2004100%20Latina%20LT' },
   ],
 };

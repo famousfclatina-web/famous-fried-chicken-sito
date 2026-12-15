@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '9';
+  const BUILD = '10';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -165,7 +165,6 @@
         <h2 class="display menu-sec__title">${esc(c.name)}</h2>
         ${c.items.map(itemRow).join('')}
       </section>`).join('');
-    $('[data-updated]').textContent = new Date(M.updatedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 
     // Chip della categoria visibile, come nelle app dei fast food
     const chips = new Map($$('[data-cat]').map((a) => [a.dataset.cat, a]));
@@ -249,37 +248,111 @@
       <p class="pd__small">${esc(A.fonte || '')}</p>`);
   }
 
-  function offerSheet(offer) {
-    const cta = offer.cta ? `<a class="btn" href="${esc(C.links[offer.cta.link] || offer.cta.link)}" target="_blank" rel="noopener">${esc(offer.cta.label)}</a>` : '';
+  // Offerte in stile McDonald's: prodotto, prezzo scontato, prezzo pieno barrato, scadenza, codice.
+  function offerData(o) {
+    const item = L.findItem(M, o.item) || {};
+    const full = item.price || null;
+    const off = full && o.price < full ? Math.round((1 - o.price / full) * 100) : 0;
+    return {
+      ...o,
+      image: asset(item.image),
+      full,
+      priceText: o.price === 0 ? 'Gratis' : L.formatPrice(o.price),
+      badge: o.price === 0 ? 'Gratis' : (off ? `−${off}%` : ''),
+    };
+  }
+
+  function offerSheet(raw) {
+    const o = offerData(raw);
     openSheet(`
-      <div class="pd">
-        <img class="pd__img pd__img--wide" src="${esc(offer.image)}" alt="" width="900" height="600">
-        ${offer.esempio ? '<p class="tag tag--demo">Esempio · da confermare</p>' : ''}
-        <h2 id="sheet-title" class="display pd__name">${esc(offer.title)}</h2>
-        <p class="pd__desc">${esc(offer.text)}</p>
-        ${offer.code ? `
-          <div class="coupon-code">
-            <p class="pd__label">Mostra in cassa</p>
-            <p class="coupon-code__value">${esc(offer.code)}</p>
-          </div>` : ''}
-        ${cta}
-        ${offer.code ? '<button class="btn btn--cream" type="button" data-start-order="ritiro">Usalo in un ordine</button>' : ''}
+      <div class="deal-sheet">
+        <div class="deal-sheet__photo"><img src="${esc(o.image)}" alt="" width="640" height="640"></div>
+        ${o.esempio ? '<p class="tag tag--demo">Esempio · da confermare</p>' : ''}
+        <h2 id="sheet-title" class="display deal-sheet__title">${esc(o.title)}</h2>
+        <p class="deal-sheet__price"><b>${esc(o.priceText)}</b>${o.full && o.price !== 0 ? ` <s>${L.formatPrice(o.full)}</s>` : ''}</p>
+        <p class="deal-sheet__note">${esc(o.note || '')}</p>
+        <div class="deal-code">
+          <p class="deal-code__label">Usa in negozio: mostra questo codice in cassa</p>
+          <p class="deal-code__value">${esc(o.code)}</p>
+          <p class="deal-code__valid">Valida fino al ${esc(o.validUntil)} · una volta per cliente</p>
+        </div>
+        <button class="btn" type="button" data-start-order="ritiro">Ordina e scrivi il codice nelle note</button>
       </div>`);
   }
 
-  // ---------- Offerte ----------
-
   function renderOffers() {
-    $('[data-offers]').innerHTML = C.offers.map((o) => `
-      <button class="offer" type="button" data-offer="${esc(o.id)}">
-        <span class="offer__img"><img src="${esc(o.image)}" alt="" loading="lazy" width="600" height="400"></span>
-        <span class="offer__body">
-          ${o.esempio ? '<span class="tag tag--demo">Esempio</span>' : ''}
-          <span class="offer__title">${esc(o.title)}</span>
-          <span class="offer__text">${esc(o.text)}</span>
+    $('[data-offers]').innerHTML = C.offers.map((raw) => {
+      const o = offerData(raw);
+      return `
+      <button class="deal" type="button" data-offer="${esc(o.id)}">
+        <span class="deal__photo">
+          <img src="${esc(o.image)}" alt="" loading="lazy" width="320" height="320">
+          ${o.badge ? `<span class="deal__badge">${esc(o.badge)}</span>` : ''}
         </span>
-        <span class="offer__badge">${esc(o.badge)}</span>
-      </button>`).join('');
+        <span class="deal__body">
+          ${o.esempio ? '<span class="tag tag--demo">Esempio</span>' : ''}
+          <span class="deal__title">${esc(o.title)}</span>
+          <span class="deal__price"><b>${esc(o.priceText)}</b>${o.full && o.price !== 0 ? ` <s>${L.formatPrice(o.full)}</s>` : ''}</span>
+          <span class="deal__valid">Valida fino al ${esc(o.validUntil)}</span>
+          <span class="deal__cta">Usa l'offerta</span>
+        </span>
+      </button>`;
+    }).join('');
+  }
+
+  // ---------- Minimappa delle sedi ----------
+
+  // Italia stilizzata: [lon, lat] dei punti di costa principali (penisola, Sicilia, Sardegna)
+  const ITALY = [
+    [[7.5, 43.8], [8.9, 44.4], [9.8, 44.1], [10.3, 43.5], [10.5, 42.9], [11.2, 42.4], [11.8, 42.1], [12.6, 41.45], [13.6, 41.2],
+      [14.25, 40.85], [14.75, 40.65], [15.6, 40.07], [15.9, 38.68], [15.65, 38.1], [16.06, 37.93], [16.55, 38.68], [17.13, 39.08],
+      [16.5, 39.75], [17.23, 40.47], [17.98, 40.05], [18.36, 39.8], [18.49, 40.15], [17.95, 40.64], [16.87, 41.12], [15.9, 41.62],
+      [16.18, 41.88], [15.0, 42.0], [14.21, 42.46], [13.5, 43.62], [12.57, 44.06], [12.28, 44.42], [12.28, 45.22], [12.33, 45.44],
+      [13.1, 45.75], [13.77, 45.65], [13.7, 46.5], [12.4, 47.0], [11.5, 47.0], [10.4, 46.6], [9.3, 46.5], [9.0, 45.83], [8.4, 46.4],
+      [8.2, 46.1], [7.0, 45.9], [6.7, 45.1], [7.0, 44.2]],
+    [[15.55, 38.19], [15.24, 38.22], [13.36, 38.12], [12.5, 38.02], [12.43, 37.8], [12.59, 37.65], [13.58, 37.28], [14.25, 37.06],
+      [15.09, 36.71], [15.29, 37.07], [15.09, 37.5], [15.29, 37.85]],
+    [[9.2, 41.25], [9.6, 41.0], [9.7, 40.4], [9.65, 39.5], [9.1, 39.2], [8.4, 39.0], [8.4, 39.9], [8.4, 40.6], [8.2, 40.95], [8.6, 41.05]],
+  ];
+  const MAP = { w: 320, h: 380, lon0: 6.3, lat0: 47.3, k: 25.5 };
+
+  function project(lon, lat) {
+    return [(lon - MAP.lon0) * MAP.k, (MAP.lat0 - lat) * MAP.k * 1.33];
+  }
+
+  function italySvg(sedi) {
+    const shapes = ITALY.map((poly) => `<path d="M${poly.map(([lo, la]) => project(lo, la).map((n) => n.toFixed(1)).join(' ')).join(' L')} Z"/>`).join('');
+    const pins = sedi.map((p) => {
+      const [x, y] = project(p.lon, p.lat);
+      return `<g class="map-pin" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
+        <circle class="map-pin__pulse" r="10"/>
+        <path d="M0 0c-6-8-10-12-10-17a10 10 0 0120 0c0 5-4 9-10 17z" transform="translate(0 0)"/>
+        <circle cx="0" cy="-17" r="3.6" fill="#fffbf3"/>
+        <text x="14" y="-12">${esc(p.city)}</text>
+      </g>`;
+    }).join('');
+    return `<svg class="map-svg" viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="Mappa delle sedi Famous in Italia">
+      <g class="map-shadow" transform="translate(5 5)">${shapes}</g>
+      <g class="map-land">${shapes}</g>
+      ${pins}
+    </svg>`;
+  }
+
+  function openMap() {
+    const sedi = C.sedi || [];
+    const single = sedi.length === 1;
+    openSheet(`
+      <h2 id="sheet-title" class="display sheet__title">Le sedi <span class="script">Famous</span></h2>
+      ${single
+        ? `<a class="map-box" href="${esc(sedi[0].maps)}" target="_blank" rel="noopener" aria-label="Apri ${esc(sedi[0].city)} su Google Maps">${italySvg(sedi)}</a>`
+        : `<button class="map-box" type="button" data-map-list>${italySvg(sedi)}</button>`}
+      <p class="map-hint">${single ? 'Tocca la mappa per le indicazioni su Google Maps.' : 'Tocca la mappa e scegli la sede.'}</p>
+      <ul class="sedi" data-sedi role="list" ${single ? '' : 'hidden'}>
+        ${sedi.map((p) => `<li><a href="${esc(p.maps)}" target="_blank" rel="noopener">
+          <span class="sedi__pin" aria-hidden="true"></span>
+          <span><b>Famous ${esc(p.city)}</b><small>${esc(p.address)}</small></span>
+          <span class="sedi__go">Indicazioni</span></a></li>`).join('')}
+      </ul>`);
   }
 
   // ---------- Portale ordini (Qromo dentro l'app) ----------
@@ -514,17 +587,19 @@
     const links = { ...C.links, maps: M.business.mapsUrl };
     $$('[data-link]').forEach((a) => { a.href = links[a.dataset.link] || '#'; });
     $$('[data-portal-external]').forEach((a) => { a.href = C.links.orderUrl; });
-    $('[data-company]').textContent = `${M.business.company} · P. IVA ${M.business.vat} · versione ${BUILD}`;
+    $('[data-company]').textContent = `${M.business.company} · P. IVA ${M.business.vat}`;
   }
 
   function bindEvents() {
     document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume]');
+      const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-open-map],[data-map-list],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume]');
       if (!t) return;
       if (t.dataset.item) itemSheet(L.findItem(M, t.dataset.item));
       else if (t.dataset.offer) offerSheet(C.offers.find((o) => o.id === t.dataset.offer));
       else if (t.dataset.startOrder) startOrder(t.dataset.startOrder);
       else if (t.hasAttribute('data-open-allergens')) allergensSheet();
+      else if (t.hasAttribute('data-open-map')) openMap();
+      else if (t.hasAttribute('data-map-list')) $('[data-sedi]').hidden = false;
       else if (t.hasAttribute('data-sheet-close')) closeSheet();
       else if (t.hasAttribute('data-portal-close')) hidePortal();
       else if (t.hasAttribute('data-portal-reload')) loadPortal();
