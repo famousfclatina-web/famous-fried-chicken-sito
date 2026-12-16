@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '21';
+  const BUILD = '22';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -383,6 +383,7 @@
 
   function renderOffers() {
     const st = famousDaysState();
+    if (st.kind === 'over') { renderCoupons(); return; }   // dopo i Famous Days: le offerte della Famous Card
     const key = st.kind + (st.offer ? st.offer.day : '') + (st.wait || '');
     if (key === offersKey) return;
     offersKey = key;
@@ -509,6 +510,165 @@
         <p class="cal__lead">${tr('Una casella al giorno: si apre alle {t}.', { t: esc(F.hour) })}</p>
         <ol class="cal__grid" role="list">${cells}</ol>
       </section>`;
+  }
+
+  // ---------- Le offerte (da gennaio): fino a 5 offerte della Famous Card, una volta a testa ----------
+  // Le crea il gestionale delle carte; in cassa basta il QR della Famous Card. In più, per il compleanno,
+  // −10% sullo scontrino il giorno prima, il giorno e il giorno dopo.
+  const COUPONS_SEEN = 'famous.offerte.viste';
+  let coupons = null; let couponsAt = 0; let couponsBusy = false;
+
+  async function loadCoupons(force) {
+    if (couponsBusy || (!force && coupons && Date.now() - couponsAt < 5 * 60 * 1000)) return;
+    couponsBusy = true;
+    const card = myCards().fidelity;
+    try {
+      coupons = await api('/offerte' + (card ? `?code=${encodeURIComponent(card.code)}` : ''));
+    } catch (e) {
+      if (!coupons) coupons = { offers: [], birthday: null, error: true };
+    }
+    couponsAt = Date.now(); couponsBusy = false;
+    renderCoupons();
+  }
+
+  const dayMonth = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '');
+  const birthdayOffer = () => (myCards().fidelity && coupons && coupons.birthday && !coupons.birthday.used ? coupons.birthday : null);
+  const couponsNew = () => (coupons && coupons.offers || []).filter((o) => !o.used).map((o) => o.id).join(',');
+
+  function renderCoupons() {
+    loadCoupons();
+    const has = !!myCards().fidelity;
+    const key = `c${has}${JSON.stringify(coupons)}${LANG}`;
+    if (key === offersKey) return;
+    offersKey = key;
+    $('[data-offers-head]').innerHTML = tr('Le <span class="script">offerte</span>');
+    $('[data-offers-lead]').textContent = 'Le offerte della Famous Card: cambiano ogni settimana.';
+    const data = coupons || { offers: [] };
+    const b = birthdayOffer();
+    const name = firstName();
+    let html = '';
+    if (b) {
+      html += `
+      <button class="bday" type="button" data-coupon="bday">
+        <span class="bday__tag">🎂 ${name ? tr('Buon compleanno {n}!', { n: esc(name) }) : 'Buon compleanno!'}</span>
+        <span class="bday__big">−${b.percent}%</span>
+        <span class="bday__text">Sul tuo scontrino</span>
+        <span class="bday__valid">${tr('Fino al {d} · una volta sola', { d: dayMonth(b.to) })}</span>
+      </button>`;
+    }
+    if (!coupons) {
+      html += '<p class="coupons__wait">Carico le offerte…</p>';
+    } else if (data.error && !data.offers.length) {
+      html += `
+      <div class="deal-wait">
+        <p class="deal-wait__clock">📶</p>
+        <p class="deal-wait__title">Offerte non disponibili</p>
+        <p class="deal-wait__text">Controlla la connessione e riprova tra poco.</p>
+      </div>`;
+    } else if (!data.offers.length) {
+      html += `
+      <div class="deal-wait">
+        <p class="deal-wait__clock">🍗</p>
+        <p class="deal-wait__title">Nuove offerte in arrivo</p>
+        <p class="deal-wait__text">Attiva le notifiche dell'app: ti avvisiamo quando escono.</p>
+      </div>`;
+    } else {
+      html += `<ul class="coupons" role="list">${data.offers.map((o) => `
+        <li><button class="coupon${o.used ? ' coupon--used' : ''}" type="button" data-coupon="${o.id}">
+          <span class="coupon__emoji" aria-hidden="true">${esc(o.emoji)}</span>
+          <span class="coupon__body">
+            <span class="coupon__title">${esc(o.title)}</span>
+            ${o.detail ? `<span class="coupon__detail">${esc(o.detail)}</span>` : ''}
+            ${o.price ? `<span class="coupon__price"><b>${esc(o.price)}</b>${o.full ? ` <s>${esc(o.full)}</s>` : ''}</span>` : ''}
+          </span>
+          <span class="coupon__cta">${o.used ? '✓ Usata' : has ? 'Usa' : '🔒'}</span>
+        </button></li>`).join('')}</ul>
+        <p class="coupons__rule">Una volta a testa · solo in negozio · non cumulabili</p>`;
+    }
+    if (!has) {
+      html += `
+      <div class="coupons-lock">
+        <p class="coupons-lock__title">Sblocca le offerte</p>
+        <p class="coupons-lock__text">Sono per chi ha la Famous Card. È gratis e si fa in un minuto, qui nell'app.</p>
+        <a class="btn btn--small" data-card-frame="fidelity" href="${esc(C.links.famousCard)}">${tr('Prendi la Famous Card gratis')}</a>
+        <p class="coupons-lock__bday">🎂 E per il tuo compleanno: −10% sullo scontrino</p>
+      </div>`;
+    }
+    html += `
+      <div class="deal-how">
+        <p class="deal-how__title">Come si usa</p>
+        <ol>
+          <li>Scegli l'offerta che vuoi: le trovi tutte qui e cambiano ogni settimana.</li>
+          <li>${tr('In cassa fai scansionare la tua <strong>Famous Card</strong> e chiedi l\'offerta: la cassa la riconosce da sola.')}</li>
+          <li>Ogni offerta vale una volta a testa, solo in negozio.</li>
+          <li>Per il tuo compleanno hai il −10% sullo scontrino: il giorno prima, il giorno stesso e il giorno dopo.</li>
+        </ol>
+      </div>`;
+    $('[data-offers]').innerHTML = html;
+    // in Home: il regalo di compleanno in cima
+    const box = $('[data-today]');
+    if (b) {
+      box.innerHTML = `
+        <button class="today__card today__card--bday" type="button" data-coupon="bday">
+          <span class="today__img today__img--bday" aria-hidden="true">🎂</span>
+          <span class="today__text">
+            <span class="today__kicker">${name ? tr('Buon compleanno {n}!', { n: esc(name) }) : 'Buon compleanno!'}</span>
+            <span class="today__title">${tr('−{p}% sul tuo scontrino', { p: b.percent })}</span>
+            <span class="today__price"><em>${tr('Fino al {d}', { d: dayMonth(b.to) })}</em></span>
+          </span>
+          <svg class="today__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>`;
+      box.hidden = false;
+    } else { box.hidden = true; box.innerHTML = ''; }
+    const fresh = couponsNew();
+    $('[data-offer-badge]').hidden = !(b || (fresh && localStorage.getItem(COUPONS_SEEN) !== fresh))
+      || document.body.dataset.tab === 'offerte';
+    if (document.body.dataset.tab === 'offerte') markCouponsSeen();
+  }
+
+  function markCouponsSeen() {
+    try { localStorage.setItem(COUPONS_SEEN, couponsNew()); } catch (e) { /* modalità privata */ }
+    $('[data-offer-badge]').hidden = true;
+  }
+
+  function couponSheet(id) {
+    const card = myCards().fidelity;
+    if (!card) { cardFrameSheet('fidelity'); return; }
+    const data = coupons || { offers: [] };
+    let head;
+    if (id === 'bday') {
+      const b = birthdayOffer();
+      if (!b) return;
+      head = `
+        <p class="coupon-sheet__emoji" aria-hidden="true">🎂</p>
+        <p class="coupon-sheet__kicker">Buon compleanno!</p>
+        <h2 id="sheet-title" class="display coupon-sheet__title">${tr('−{p}% sul tuo scontrino', { p: b.percent })}</h2>
+        <p class="coupon-sheet__note">${tr('Valido fino al {d}, una volta sola. In più ci sono i tuoi 100 punti regalo.', { d: dayMonth(b.to) })}</p>`;
+    } else {
+      const o = data.offers.find((x) => String(x.id) === String(id));
+      if (!o) return;
+      head = `
+        <p class="coupon-sheet__emoji" aria-hidden="true">${esc(o.emoji)}</p>
+        <p class="coupon-sheet__kicker">${o.used ? tr('Già usata il {d}', { d: dayMonth(o.used_at) }) : 'Offerta Famous Card'}</p>
+        <h2 id="sheet-title" class="display coupon-sheet__title">${esc(o.title)}</h2>
+        ${o.price ? `<p class="coupon-sheet__price"><b>${esc(o.price)}</b>${o.full ? ` <s>${esc(o.full)}</s>` : ''}</p>` : ''}
+        ${o.detail ? `<p class="coupon-sheet__note">${esc(o.detail)}</p>` : ''}`;
+      if (o.used) {
+        openSheet(`<div class="qr-sheet coupon-sheet">${head}<p class="qr-sheet__hint">Ogni offerta vale una volta a testa: guarda le altre!</p></div>`, { theme: 'famous' });
+        return;
+      }
+    }
+    const d = card.data;
+    const svg = new DOMParser().parseFromString(d.qr || '', 'image/svg+xml').querySelector('svg');
+    if (svg) { svg.querySelectorAll('script,foreignObject').forEach((n) => n.remove()); svg.removeAttribute('width'); svg.removeAttribute('height'); }
+    openSheet(`
+      <div class="qr-sheet coupon-sheet">
+        ${head}
+        <div class="qr-sheet__code">${svg ? svg.outerHTML : ''}</div>
+        <p class="qr-sheet__name">${esc(`${d.firstName} ${d.lastName}`)}</p>
+        <p class="qr-sheet__hint">${tr('È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.', { t: esc(id === 'bday' ? tr('sconto compleanno') : (data.offers.find((x) => String(x.id) === String(id)) || {}).title || '') })}</p>
+        <p class="qr-sheet__small">Una volta a testa · solo in negozio · non cumulabili</p>
+      </div>`, { theme: 'famous' });
   }
 
   function offerSheet() {
@@ -1318,6 +1478,7 @@
     closeSheet();
     if (tab === 'card') { setTimeout(prefetchPages, 400); renderPushRow(); if (Object.keys(myCards()).length) refreshCards(); }
     if (tab === 'offerte' && famousDaysState().kind === 'live') markOfferSeen();
+    if (tab === 'offerte' && famousDaysState().kind === 'over') { markCouponsSeen(); loadCoupons(true); }
   }
 
   function bindLinks() {
@@ -1342,10 +1503,11 @@
       sendForm(form);
     });
     document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-item],[data-offer],[data-start-order],[data-open-allergens],[data-fav],[data-show-qr],[data-link-card],[data-unlink-card],[data-push-toggle],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume],[data-card-frame],[data-rate],[data-rate-skip],[data-lang-open],[data-set-lang]');
+      const t = e.target.closest('[data-item],[data-offer],[data-coupon],[data-start-order],[data-open-allergens],[data-fav],[data-show-qr],[data-link-card],[data-unlink-card],[data-push-toggle],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume],[data-card-frame],[data-rate],[data-rate-skip],[data-lang-open],[data-set-lang]');
       if (!t) return;
       if (t.dataset.item) itemSheet(L.findItem(M, t.dataset.item));
       else if (t.dataset.offer) offerSheet();
+      else if (t.dataset.coupon) couponSheet(t.dataset.coupon);
       else if (t.dataset.startOrder) startOrder(t.dataset.startOrder);
       else if (t.hasAttribute('data-open-allergens')) allergensSheet();
       else if (t.dataset.fav) { e.preventDefault(); e.stopPropagation(); toggleFav(t.dataset.fav); }

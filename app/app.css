@@ -717,3 +717,51 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
 .today { margin: 14px 0 20px; }
 .banners { padding-bottom: 8px; }
 .hscroll { scroll-padding-inline: 16px; }
+
+/* ---------- Le offerte della Famous Card (da gennaio) ---------- */
+.bday {
+  width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 18px;
+  padding: 16px; text-align: left; cursor: pointer; color: var(--cream);
+  background: var(--red); border: 3px solid var(--navy); border-radius: var(--radius-m); box-shadow: 4px 4px 0 var(--navy);
+}
+.bday__tag { padding: 3px 10px; border-radius: 999px; background: var(--yellow); color: var(--navy); font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.04em; }
+.bday__big { margin-top: 6px; font-family: var(--font-display); font-size: 3.2rem; line-height: 0.9; color: var(--yellow); }
+.bday__text { font-family: var(--font-display); text-transform: uppercase; font-size: 1.3rem; }
+.bday__valid { font-size: 0.82rem; opacity: 0.9; }
+.coupons { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.coupon {
+  position: relative; width: 100%; display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center;
+  padding: 12px 14px; text-align: left; cursor: pointer; color: var(--navy);
+  background: #fff; border: 2.5px solid var(--navy); border-radius: 16px; box-shadow: 3px 3px 0 var(--navy);
+}
+.coupon::before, .coupon::after {      /* tacche da buono ritagliato */
+  content: ''; position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  background: var(--cream); border: 2.5px solid var(--navy); border-radius: 50%;
+}
+.coupon::before { left: -9px; clip-path: inset(0 0 0 50%); }
+.coupon::after { right: -9px; clip-path: inset(0 50% 0 0); }
+.coupon__emoji { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; background: var(--yellow); border: 2px solid var(--navy); border-radius: 14px; }
+.coupon__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.coupon__title { font-family: var(--font-display); text-transform: uppercase; font-size: 1.15rem; line-height: 1; }
+.coupon__detail { font-size: 0.8rem; color: var(--navy-soft); }
+.coupon__price b { color: var(--red); font-weight: 900; font-size: 1.05rem; }
+.coupon__price s { font-size: 0.8rem; opacity: 0.6; }
+.coupon__cta { padding: 6px 12px; border-radius: 999px; background: var(--navy); color: var(--cream); font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.72rem; white-space: nowrap; }
+.coupon--used { opacity: 0.55; box-shadow: none; }
+.coupon--used .coupon__emoji { background: #ddd; }
+.coupon--used .coupon__cta { background: #8a8799; }
+.coupons__rule { margin: 12px 0 0; text-align: center; font-size: 0.8rem; color: var(--navy-soft); }
+.coupons__wait { padding: 30px 0; text-align: center; color: var(--navy-soft); }
+.coupons-lock { margin-top: 18px; padding: 18px; text-align: center; color: var(--cream); background: var(--navy); border-radius: var(--radius-m); }
+.coupons-lock p { margin: 0; }
+.coupons-lock__title { font-family: var(--font-display); text-transform: uppercase; font-size: 1.4rem; }
+.coupons-lock__text { margin: 6px 0 12px !important; font-size: 0.9rem; opacity: 0.9; }
+.coupons-lock__bday { margin-top: 12px !important; font-size: 0.85rem; color: var(--yellow); font-weight: 700; }
+.coupon-sheet__emoji { margin: 4px 0 0; font-size: 3rem; line-height: 1; }
+.coupon-sheet__kicker { margin: 6px 0 0; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; color: var(--yellow); }
+.coupon-sheet__title { margin: 4px 0 0; font-size: 2rem; line-height: 1; }
+.coupon-sheet__price { margin: 6px 0 0; font-size: 1.1rem; }
+.coupon-sheet__price b { color: var(--yellow); font-size: 1.5rem; font-weight: 900; }
+.coupon-sheet__price s { opacity: 0.7; }
+.coupon-sheet__note { margin: 4px 0 8px; font-size: 0.88rem; opacity: 0.9; }
+.today__img--bday { display: flex; align-items: center; justify-content: center; font-size: 2.4rem; }
