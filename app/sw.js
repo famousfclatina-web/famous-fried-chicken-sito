@@ -2,7 +2,7 @@
    - Codice e dati del menu: prima la rete (così prezzi e disponibilità sono sempre quelli di oggi), cache se offline.
    - Foto e font: prima la cache, poi la rete.
    - Qromo e gli altri siti esterni non passano di qui: gli ordini vanno sempre in diretta. */
-const VERSION = 'famous-app-v20';
+const VERSION = 'famous-app-v21';
 const SHELL = [
   './',
   './index.html',
@@ -84,8 +84,8 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
-  // Il titolo è sempre il nome dell'app (le notifiche della carta arrivano con "Famous Card")
-  event.waitUntil(self.registration.showNotification('Famous App', {
+  // Titolo fisso "Famous Fried Chicken": l'iPhone aggiunge da solo "from Famous App"
+  event.waitUntil(self.registration.showNotification('Famous Fried Chicken', {
     body: data.body || '',
     icon: './icons/icon-192.png',
     badge: './icons/icon-192.png',
