@@ -278,7 +278,9 @@ window.FFC_I18N = {
   "Lo diciamo subito alla cucina: la prossima volta faremo meglio.": "We’ll tell the kitchen right away: next time we’ll do better.",
   "Cosa non è andato?": "What went wrong?",
   "Raccontaci com'è andata (facoltativo)": "Tell us what happened (optional)",
-  "Invia": "Send"
+  "Invia": "Send",
+  "Mostra la tua Famous Card": "Show your Famous Card",
+  "Mostra la tua Student Card": "Show your Student Card"
  },
  "es": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -554,7 +556,9 @@ window.FFC_I18N = {
   "Lo diciamo subito alla cucina: la prossima volta faremo meglio.": "Se lo decimos ya a la cocina: la próxima vez lo haremos mejor.",
   "Cosa non è andato?": "¿Qué no ha ido bien?",
   "Raccontaci com'è andata (facoltativo)": "Cuéntanos qué pasó (opcional)",
-  "Invia": "Enviar"
+  "Invia": "Enviar",
+  "Mostra la tua Famous Card": "Muestra tu Famous Card",
+  "Mostra la tua Student Card": "Muestra tu Student Card"
  },
  "fr": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -830,7 +834,9 @@ window.FFC_I18N = {
   "Lo diciamo subito alla cucina: la prossima volta faremo meglio.": "On le dit tout de suite à la cuisine : la prochaine fois, on fera mieux.",
   "Cosa non è andato?": "Qu’est-ce qui n’a pas été ?",
   "Raccontaci com'è andata (facoltativo)": "Raconte-nous (facultatif)",
-  "Invia": "Envoyer"
+  "Invia": "Envoyer",
+  "Mostra la tua Famous Card": "Montre ta Famous Card",
+  "Mostra la tua Student Card": "Montre ta Student Card"
  },
  "de": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -1106,7 +1112,9 @@ window.FFC_I18N = {
   "Lo diciamo subito alla cucina: la prossima volta faremo meglio.": "Wir sagen es sofort der Küche: Nächstes Mal machen wir es besser.",
   "Cosa non è andato?": "Was lief nicht gut?",
   "Raccontaci com'è andata (facoltativo)": "Erzähl uns, was los war (optional)",
-  "Invia": "Senden"
+  "Invia": "Senden",
+  "Mostra la tua Famous Card": "Zeig deine Famous Card",
+  "Mostra la tua Student Card": "Zeig deine Student Card"
  }
 },
 };

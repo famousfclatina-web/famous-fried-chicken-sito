@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '18';
+  const BUILD = '19';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -527,7 +527,11 @@
           <p class="deal-code__value deal-code__value--small">Mostra la card in cassa</p>
           <p class="deal-code__valid">Fai scansionare la Famous Card o la Student Card. ${esc(C.famousDays.rule)}</p>
         </div>
-        <a class="btn" data-card-frame="fidelity" href="${esc(C.links.famousCard)}">Apri o prendi la Famous Card</a>
+        ${myCards().fidelity
+          ? '<button class="btn" type="button" data-show-qr="fidelity">Mostra la tua Famous Card</button>'
+          : (myCards().student
+            ? '<button class="btn" type="button" data-show-qr="student">Mostra la tua Student Card</button>'
+            : `<a class="btn" data-card-frame="fidelity" href="${esc(C.links.famousCard)}">Apri o prendi la Famous Card</a>`)}
       </div>`);
   }
 
@@ -759,6 +763,7 @@
   // ---------- Iscrizione alla carta dentro l'app (la pagina della carta in un box, come l'ordine Qromo)
   const cardOrigin = () => { try { return new URL(C.links.cardApi).origin; } catch (e) { return ''; } };
   function cardFrameSheet(kind) {
+    if (myCards()[kind]) { qrSheet(kind); return; }          // carta già collegata: si mostra la carta, non il modulo
     const url = new URL(C.links[kind === 'student' ? 'studentCard' : 'famousCard']);
     url.searchParams.set('lang', lang());
     openSheet(`
