@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '22';
+  const BUILD = '23';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -602,6 +602,7 @@
           <li>${tr('In cassa fai scansionare la tua <strong>Famous Card</strong> e chiedi l\'offerta: la cassa la riconosce da sola.')}</li>
           <li>Ogni offerta vale una volta a testa, solo in negozio.</li>
           <li>Per il tuo compleanno hai il −10% sullo scontrino: il giorno prima, il giorno stesso e il giorno dopo.</li>
+          <li>Offerte e sconto compleanno non si sommano: ne usi uno per volta.</li>
         </ol>
       </div>`;
     $('[data-offers]').innerHTML = html;
@@ -643,7 +644,8 @@
         <p class="coupon-sheet__emoji" aria-hidden="true">🎂</p>
         <p class="coupon-sheet__kicker">Buon compleanno!</p>
         <h2 id="sheet-title" class="display coupon-sheet__title">${tr('−{p}% sul tuo scontrino', { p: b.percent })}</h2>
-        <p class="coupon-sheet__note">${tr('Valido fino al {d}, una volta sola. In più ci sono i tuoi 100 punti regalo.', { d: dayMonth(b.to) })}</p>`;
+        <p class="coupon-sheet__note">${tr('Valido fino al {d}, una volta sola. In più ci sono i tuoi 100 punti regalo.', { d: dayMonth(b.to) })}</p>
+        <p class="coupon-sheet__note">Offerte e sconto compleanno non si sommano: ne usi uno per volta.</p>`;
     } else {
       const o = data.offers.find((x) => String(x.id) === String(id));
       if (!o) return;

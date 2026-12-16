@@ -314,7 +314,8 @@ window.FFC_I18N = {
   "Offerta Famous Card": "Famous Card offer",
   "Ogni offerta vale una volta a testa: guarda le altre!": "Each offer is valid once per person: check out the others!",
   "È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.": "It's your Famous Card QR: show it at the till and ask for «{t}». The till sees your offers on its own.",
-  "sconto compleanno": "birthday discount"
+  "sconto compleanno": "birthday discount",
+  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Offers and the birthday discount can't be combined: use one at a time."
  },
  "es": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -626,7 +627,8 @@ window.FFC_I18N = {
   "Offerta Famous Card": "Oferta Famous Card",
   "Ogni offerta vale una volta a testa: guarda le altre!": "Cada oferta vale una vez por persona: ¡mira las demás!",
   "È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.": "Es el QR de tu Famous Card: muéstralo en caja y pide «{t}». La caja ve tus ofertas sola.",
-  "sconto compleanno": "descuento de cumpleaños"
+  "sconto compleanno": "descuento de cumpleaños",
+  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Las ofertas y el descuento de cumpleaños no se suman: usas uno cada vez."
  },
  "fr": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -938,7 +940,8 @@ window.FFC_I18N = {
   "Offerta Famous Card": "Offre Famous Card",
   "Ogni offerta vale una volta a testa: guarda le altre!": "Chaque offre est valable une fois par personne : regarde les autres !",
   "È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.": "C'est le QR de ta Famous Card : montre-le en caisse et demande « {t} ». La caisse voit tes offres toute seule.",
-  "sconto compleanno": "réduction d'anniversaire"
+  "sconto compleanno": "réduction d'anniversaire",
+  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Les offres et la réduction d'anniversaire ne se cumulent pas : tu en utilises une à la fois."
  },
  "de": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -1250,7 +1253,8 @@ window.FFC_I18N = {
   "Offerta Famous Card": "Famous-Card-Angebot",
   "Ogni offerta vale una volta a testa: guarda le altre!": "Jedes Angebot gilt einmal pro Person: Schau dir die anderen an!",
   "È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.": "Das ist der QR deiner Famous Card: Zeig ihn an der Kasse und frag nach „{t}“. Die Kasse sieht deine Angebote von selbst.",
-  "sconto compleanno": "Geburtstagsrabatt"
+  "sconto compleanno": "Geburtstagsrabatt",
+  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Angebote und Geburtstagsrabatt sind nicht kombinierbar: Du nutzt immer nur eins."
  }
 },
 };
