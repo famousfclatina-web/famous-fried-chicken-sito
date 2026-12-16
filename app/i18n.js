@@ -172,7 +172,6 @@ window.FFC_I18N = {
   "Si apre il {d} dicembre alle {t}": "Opens on {d} December at {t}",
   "Oggi": "Today",
   "Come si usa": "How it works",
-  "Ogni giorno alle 12:00 trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la card nel Wallet.": "Every day at 12:00 you’ll find the offer here, and you get a notification if you turned them on in the app or have the card in your Wallet.",
   "Vieni da Famous in Via Oberdan: l'offerta vale solo in negozio, per quel giorno.": "Come to Famous in Via Oberdan: the offer is valid in store only, on that day.",
   "In cassa fai scansionare la tua": "At the till, have your",
   "o": "or",
@@ -280,7 +279,13 @@ window.FFC_I18N = {
   "Raccontaci com'è andata (facoltativo)": "Tell us what happened (optional)",
   "Invia": "Send",
   "Mostra la tua Famous Card": "Show your Famous Card",
-  "Mostra la tua Student Card": "Show your Student Card"
+  "Mostra la tua Student Card": "Show your Student Card",
+  "In cassa fai scansionare la tua <strong>Famous Card</strong>.": "At the till, have your <strong>Famous Card</strong> scanned.",
+  "Fai scansionare la Famous Card.": "Have your Famous Card scanned.",
+  "Prendi la Famous Card": "Get the Famous Card",
+  "Ogni giorno alle 12:00 trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la Famous Card nel Wallet.": "Every day at 12:00 you’ll find the offer here, and you get a notification if you turned them on in the app or have the Famous Card in your Wallet.",
+  "Prendi la Famous Card gratis": "Get the Famous Card for free",
+  "Mostra la Famous Card in cassa": "Show the Famous Card at the till"
  },
  "es": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -450,7 +455,6 @@ window.FFC_I18N = {
   "Si apre il {d} dicembre alle {t}": "Se abre el {d} de diciembre a las {t}",
   "Oggi": "Hoy",
   "Come si usa": "Cómo funciona",
-  "Ogni giorno alle 12:00 trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la card nel Wallet.": "Cada día a las 12:00 encuentras aquí la oferta, y te llega la notificación si las activaste en la app o tienes la tarjeta en el Wallet.",
   "Vieni da Famous in Via Oberdan: l'offerta vale solo in negozio, per quel giorno.": "Ven a Famous en Via Oberdan: la oferta vale solo en tienda, ese día.",
   "In cassa fai scansionare la tua": "En caja escanea tu",
   "o": "o",
@@ -558,7 +562,13 @@ window.FFC_I18N = {
   "Raccontaci com'è andata (facoltativo)": "Cuéntanos qué pasó (opcional)",
   "Invia": "Enviar",
   "Mostra la tua Famous Card": "Muestra tu Famous Card",
-  "Mostra la tua Student Card": "Muestra tu Student Card"
+  "Mostra la tua Student Card": "Muestra tu Student Card",
+  "In cassa fai scansionare la tua <strong>Famous Card</strong>.": "En caja escanea tu <strong>Famous Card</strong>.",
+  "Fai scansionare la Famous Card.": "Escanea la Famous Card.",
+  "Prendi la Famous Card": "Consigue la Famous Card",
+  "Ogni giorno alle 12:00 trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la Famous Card nel Wallet.": "Cada día a las 12:00 encuentras aquí la oferta, y te llega la notificación si las activaste en la app o tienes la Famous Card en el Wallet.",
+  "Prendi la Famous Card gratis": "Consigue gratis la Famous Card",
+  "Mostra la Famous Card in cassa": "Enseña la Famous Card en caja"
  },
  "fr": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -728,7 +738,6 @@ window.FFC_I18N = {
   "Si apre il {d} dicembre alle {t}": "S’ouvre le {d} décembre à {t}",
   "Oggi": "Aujourd’hui",
   "Come si usa": "Comment ça marche",
-  "Ogni giorno alle 12:00 trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la card nel Wallet.": "Chaque jour à 12h00, l’offre est ici, et tu reçois une notification si tu les as activées dans l’app ou si tu as la carte dans le Wallet.",
   "Vieni da Famous in Via Oberdan: l'offerta vale solo in negozio, per quel giorno.": "Viens chez Famous Via Oberdan : l’offre est valable en magasin uniquement, ce jour-là.",
   "In cassa fai scansionare la tua": "En caisse, fais scanner ta",
   "o": "ou",
@@ -836,7 +845,13 @@ window.FFC_I18N = {
   "Raccontaci com'è andata (facoltativo)": "Raconte-nous (facultatif)",
   "Invia": "Envoyer",
   "Mostra la tua Famous Card": "Montre ta Famous Card",
-  "Mostra la tua Student Card": "Montre ta Student Card"
+  "Mostra la tua Student Card": "Montre ta Student Card",
+  "In cassa fai scansionare la tua <strong>Famous Card</strong>.": "En caisse, fais scanner ta <strong>Famous Card</strong>.",
+  "Fai scansionare la Famous Card.": "Fais scanner la Famous Card.",
+  "Prendi la Famous Card": "Prends la Famous Card",
+  "Ogni giorno alle 12:00 trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la Famous Card nel Wallet.": "Chaque jour à 12h00, l’offre est ici, et tu reçois une notification si tu les as activées dans l’app ou si tu as la Famous Card dans le Wallet.",
+  "Prendi la Famous Card gratis": "Prends la Famous Card gratuitement",
+  "Mostra la Famous Card in cassa": "Montre la Famous Card en caisse"
  },
  "de": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -1006,7 +1021,6 @@ window.FFC_I18N = {
   "Si apre il {d} dicembre alle {t}": "Öffnet am {d}. Dezember um {t}",
   "Oggi": "Heute",
   "Come si usa": "So funktioniert’s",
-  "Ogni giorno alle 12:00 trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la card nel Wallet.": "Jeden Tag um 12:00 Uhr findest du hier das Angebot und bekommst eine Mitteilung, wenn du sie in der App aktiviert hast oder die Karte in der Wallet hast.",
   "Vieni da Famous in Via Oberdan: l'offerta vale solo in negozio, per quel giorno.": "Komm zu Famous in der Via Oberdan: Das Angebot gilt nur im Laden und nur an diesem Tag.",
   "In cassa fai scansionare la tua": "Lass an der Kasse deine",
   "o": "oder",
@@ -1114,7 +1128,13 @@ window.FFC_I18N = {
   "Raccontaci com'è andata (facoltativo)": "Erzähl uns, was los war (optional)",
   "Invia": "Senden",
   "Mostra la tua Famous Card": "Zeig deine Famous Card",
-  "Mostra la tua Student Card": "Zeig deine Student Card"
+  "Mostra la tua Student Card": "Zeig deine Student Card",
+  "In cassa fai scansionare la tua <strong>Famous Card</strong>.": "Lass an der Kasse deine <strong>Famous Card</strong> scannen.",
+  "Fai scansionare la Famous Card.": "Lass die Famous Card scannen.",
+  "Prendi la Famous Card": "Hol dir die Famous Card",
+  "Ogni giorno alle 12:00 trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la Famous Card nel Wallet.": "Jeden Tag um 12:00 Uhr findest du hier das Angebot und bekommst eine Mitteilung, wenn du sie in der App aktiviert hast oder die Famous Card in der Wallet hast.",
+  "Prendi la Famous Card gratis": "Hol dir die Famous Card kostenlos",
+  "Mostra la Famous Card in cassa": "Zeig die Famous Card an der Kasse"
  }
 },
 };

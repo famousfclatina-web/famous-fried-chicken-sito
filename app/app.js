@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '19';
+  const BUILD = '20';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -431,11 +431,11 @@
       <div class="deal-how">
         <p class="deal-how__title">Come si usa</p>
         <ol>
-          <li>Ogni giorno alle ${esc(F.hour)} trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la card nel Wallet.</li>
+          <li>Ogni giorno alle ${esc(F.hour)} trovi qui l'offerta, e ti arriva la notifica se le hai attivate nell'app o hai la Famous Card nel Wallet.</li>
           <li>Vieni da Famous in Via Oberdan: l'offerta vale solo in negozio, per quel giorno.</li>
-          <li>In cassa fai scansionare la tua <strong>Famous Card</strong> o <strong>Student Card</strong>.</li>
+          <li>${tr('In cassa fai scansionare la tua <strong>Famous Card</strong>.')}</li>
         </ol>
-        <a class="btn btn--small" href="#/card">Prendi la card gratis</a>
+        ${myCards().fidelity ? '' : `<a class="btn btn--small" data-card-frame="fidelity" href="${esc(C.links.famousCard)}">${tr('Prendi la Famous Card gratis')}</a>`}
       </div>`;
     $('[data-offers]').innerHTML = html;
     renderToday(st);
@@ -524,14 +524,12 @@
         <p class="deal-sheet__price"><b>${L.formatPrice(o.price)}</b>${o.full ? ` <s>${L.formatPrice(o.full)}</s>` : ''}</p>
         <div class="deal-code">
           <p class="deal-code__label">Come averla</p>
-          <p class="deal-code__value deal-code__value--small">Mostra la card in cassa</p>
-          <p class="deal-code__valid">Fai scansionare la Famous Card o la Student Card. ${esc(C.famousDays.rule)}</p>
+          <p class="deal-code__value deal-code__value--small">Mostra la Famous Card in cassa</p>
+          <p class="deal-code__valid">${tr('Fai scansionare la Famous Card.')} ${esc(tr(C.famousDays.rule))}</p>
         </div>
         ${myCards().fidelity
           ? '<button class="btn" type="button" data-show-qr="fidelity">Mostra la tua Famous Card</button>'
-          : (myCards().student
-            ? '<button class="btn" type="button" data-show-qr="student">Mostra la tua Student Card</button>'
-            : `<a class="btn" data-card-frame="fidelity" href="${esc(C.links.famousCard)}">Apri o prendi la Famous Card</a>`)}
+          : `<a class="btn" data-card-frame="fidelity" href="${esc(C.links.famousCard)}">Prendi la Famous Card</a>`}
       </div>`);
   }
 
