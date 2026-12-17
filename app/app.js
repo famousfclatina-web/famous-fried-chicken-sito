@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '23';
+  const BUILD = '24';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -661,12 +661,10 @@
       }
     }
     const d = card.data;
-    const svg = new DOMParser().parseFromString(d.qr || '', 'image/svg+xml').querySelector('svg');
-    if (svg) { svg.querySelectorAll('script,foreignObject').forEach((n) => n.remove()); svg.removeAttribute('width'); svg.removeAttribute('height'); }
     openSheet(`
       <div class="qr-sheet coupon-sheet">
         ${head}
-        <div class="qr-sheet__code">${svg ? svg.outerHTML : ''}</div>
+        <div class="qr-sheet__code">${qrImg(d)}</div>
         <p class="qr-sheet__name">${esc(`${d.firstName} ${d.lastName}`)}</p>
         <p class="qr-sheet__hint">${tr('È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.', { t: esc(id === 'bday' ? tr('sconto compleanno') : (data.offers.find((x) => String(x.id) === String(id)) || {}).title || '') })}</p>
         <p class="qr-sheet__small">Una volta a testa · solo in negozio · non cumulabili</p>
@@ -790,10 +788,22 @@
     return data;
   }
 
-  function saveCard(data) {
+  // key = chiave dell'app per le notifiche della carta: arriva solo collegando la carta con i dati
+  // o creandola/recuperandola dentro l'app (il solo codice non basta). Si tiene fuori dai dati della carta.
+  function saveCard(data, key) {
     const all = myCards();
-    all[data.kind] = { code: data.code, data, at: Date.now() };
+    const prev = all[data.kind];
+    const k = /^[a-f0-9]{32}$/.test(key || data.key || '') ? (key || data.key) : (prev && prev.code === data.code ? prev.key || '' : '');
+    const clean = { ...data }; delete clean.key;
+    all[data.kind] = { code: data.code, key: k, data: clean, at: Date.now() };
     store.set(CARDS_KEY, all);
+  }
+
+  // QR della carta come immagine: dentro un'immagine il codice SVG non può eseguire niente
+  function qrImg(d) {
+    const svg = String(d.qr || '');
+    if (!/^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(svg)) return '';
+    return `<img class="qr-img" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" alt="QR della carta" width="300" height="300">`;
   }
 
   async function refreshCards() {
@@ -938,11 +948,13 @@
   root.addEventListener('message', async (e) => {
     if (e.origin !== cardOrigin() || !e.data || e.data.type !== 'famous-card') return;
     const code = String(e.data.code || '').toUpperCase();
+    const key = /^[a-f0-9]{32}$/.test(String(e.data.key || '')) ? e.data.key : '';
     if (!/^[A-Z0-9]{4,16}$/.test(code)) return;
-    if (Object.values(myCards()).some((c) => c.code === code)) return;
+    const have = Object.values(myCards()).find((c) => c.code === code);
+    if (have && (have.key || !key)) return;
     try {
       const card = await api(`/carta/${encodeURIComponent(code)}`);
-      saveCard(card);
+      saveCard(card, key);
       renderCards(); renderHello(); renderRating(); syncPush();
       const done = $('[data-frame-done]');
       if (done) { done.hidden = false; done.textContent = tr("Fatto! La carta è collegata all'app: la trovi nella scheda Card."); }
@@ -1073,12 +1085,10 @@
     if (!c) return;
     const d = c.data;
     // il QR arriva dal server delle carte: prendo solo l'elemento <svg>
-    const svg = new DOMParser().parseFromString(d.qr || '', 'image/svg+xml').querySelector('svg');
-    if (svg) { svg.querySelectorAll('script,foreignObject').forEach((n) => n.remove()); svg.removeAttribute('width'); svg.removeAttribute('height'); }
     openSheet(`
       <div class="qr-sheet">
         <h2 id="sheet-title" class="display sheet__title">${KIND_LABEL[kind]}</h2>
-        <div class="qr-sheet__code">${svg ? svg.outerHTML : ''}</div>
+        <div class="qr-sheet__code">${qrImg(d)}</div>
         <p class="qr-sheet__name">${esc(`${d.firstName} ${d.lastName}`)}</p>
         <p class="qr-sheet__hint">Fai scansionare questo codice in cassa${kind === 'fidelity' ? ': i punti arrivano da soli' : ''}.</p>
         <p class="qr-sheet__small">${tr('Codice card {code}', { code: esc(d.code) })}</p>
@@ -1118,13 +1128,21 @@
     btn.classList.toggle('is-on', !!sub);
   }
 
-  function linkedCode() {
+  function linkedCard() {
     const c = myCards();
-    return (c.fidelity || c.student || {}).code || '';
+    return c.fidelity || c.student || {};
   }
+  const linkedCode = () => linkedCard().code || '';
 
   async function sendSub(sub) {
-    await api('/notifiche', { method: 'POST', body: JSON.stringify({ sub: sub.toJSON(), code: linkedCode() }) });
+    const card = linkedCard();
+    try {
+      await api('/notifiche', { method: 'POST', body: JSON.stringify({ sub: sub.toJSON(), code: card.code || '', key: card.key || '' }) });
+    } catch (e) {
+      // carta collegata prima della chiave: restano le notifiche dell'app (offerte) finché non la ricolleghi
+      if (e.status !== 403) throw e;
+      await api('/notifiche', { method: 'POST', body: JSON.stringify({ sub: sub.toJSON() }) });
+    }
   }
 
   async function togglePush() {

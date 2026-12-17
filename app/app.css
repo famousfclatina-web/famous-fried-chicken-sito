@@ -619,7 +619,7 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
 .qr-sheet { text-align: center; }
 .qr-sheet .sheet__title { padding-right: 0; }
 .qr-sheet__code { margin: 8px auto 12px; width: min(78vw, 300px); padding: 16px; background: #fff; border: 3px solid var(--navy); border-radius: 20px; }
-.qr-sheet__code svg { display: block; width: 100%; height: auto; }
+.qr-sheet__code svg, .qr-sheet__code .qr-img { display: block; width: 100%; height: auto; }
 .qr-sheet__name { margin: 0; font-family: var(--font-display); text-transform: uppercase; font-size: 1.4rem; }
 .qr-sheet__hint { margin: 6px 0 0; }
 .qr-sheet__small { margin: 8px 0 0; font-size: 0.78rem; color: var(--navy-soft); }
