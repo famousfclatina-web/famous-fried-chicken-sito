@@ -79,9 +79,9 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             820898,
-            827836,
             828474,
-            820902
+            827836,
+            828529
           ],
           "options": [
             {
@@ -1072,7 +1072,9 @@ window.FFC_MENU = {
           "available": true,
           "spice": 0,
           "tags": [],
-          "pairsWith": [],
+          "pairsWith": [
+            828475
+          ],
           "options": [
             {
               "id": 176189,
@@ -1371,8 +1373,7 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             820897,
-            820881,
-            828528
+            820881
           ],
           "options": [
             {
@@ -2078,9 +2079,7 @@ window.FFC_MENU = {
           "available": true,
           "spice": 0,
           "tags": [],
-          "pairsWith": [
-            820897
-          ],
+          "pairsWith": [],
           "options": [
             {
               "id": 175183,
@@ -3146,8 +3145,8 @@ window.FFC_MENU = {
           "pairsWith": [
             820897,
             820902,
-            820892,
-            827833
+            827833,
+            820892
           ],
           "options": [
             {
@@ -3302,7 +3301,8 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            828529
+            828529,
+            828530
           ],
           "options": []
         },
@@ -3315,9 +3315,7 @@ window.FFC_MENU = {
           "available": true,
           "spice": 0,
           "tags": [],
-          "pairsWith": [
-            828530
-          ],
+          "pairsWith": [],
           "options": [
             {
               "id": 178723,
@@ -3347,7 +3345,6 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            828529,
             820898,
             820897
           ],
@@ -3585,7 +3582,8 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            828529
+            828529,
+            828528
           ],
           "options": []
         },
