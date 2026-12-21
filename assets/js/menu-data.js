@@ -3233,7 +3233,7 @@ window.FFC_MENU = {
           "description": "Bocconcini croccanti ripieni di cheddar filante e jalapeno piccante - 6 pezzi",
           "price": 590,
           "image": "assets/img/menu/item-820891.webp",
-          "available": true,
+          "available": false,
           "spice": 0,
           "tags": [],
           "pairsWith": [
