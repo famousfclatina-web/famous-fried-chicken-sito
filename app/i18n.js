@@ -315,7 +315,14 @@ window.FFC_I18N = {
   "Ogni offerta vale una volta a testa: guarda le altre!": "Each offer is valid once per person: check out the others!",
   "È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.": "It's your Famous Card QR: show it at the till and ask for «{t}». The till sees your offers on its own.",
   "sconto compleanno": "birthday discount",
-  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Offers and the birthday discount can't be combined: use one at a time."
+  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Offers and the birthday discount can't be combined: use one at a time.",
+  "Hai completato l'ordine?": "Finished your order?",
+  "Sì, ho ordinato": "Yes, I ordered",
+  "Ti aspettiamo <span class=\"script\">da Famous</span>": "See you <span class=\"script\">at Famous</span>",
+  "Passa a ritirarlo in {address}, {city}.": "Pick it up at {address}, {city}.",
+  "Al ritiro fai scansionare la Famous Card: così ricevi i punti dell'ordine.": "When you pick it up, have your Famous Card scanned to get points for this order.",
+  "Mostra la Famous Card": "Show your Famous Card",
+  "Con la Famous Card guadagni punti a ogni ordine.": "With the Famous Card you earn points on every order."
  },
  "es": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -628,7 +635,14 @@ window.FFC_I18N = {
   "Ogni offerta vale una volta a testa: guarda le altre!": "Cada oferta vale una vez por persona: ¡mira las demás!",
   "È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.": "Es el QR de tu Famous Card: muéstralo en caja y pide «{t}». La caja ve tus ofertas sola.",
   "sconto compleanno": "descuento de cumpleaños",
-  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Las ofertas y el descuento de cumpleaños no se suman: usas uno cada vez."
+  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Las ofertas y el descuento de cumpleaños no se suman: usas uno cada vez.",
+  "Hai completato l'ordine?": "¿Has completado el pedido?",
+  "Sì, ho ordinato": "Sí, he pedido",
+  "Ti aspettiamo <span class=\"script\">da Famous</span>": "Te esperamos <span class=\"script\">en Famous</span>",
+  "Passa a ritirarlo in {address}, {city}.": "Pasa a recogerlo en {address}, {city}.",
+  "Al ritiro fai scansionare la Famous Card: così ricevi i punti dell'ordine.": "Al recogerlo, haz escanear tu Famous Card: así recibes los puntos del pedido.",
+  "Mostra la Famous Card": "Mostrar la Famous Card",
+  "Con la Famous Card guadagni punti a ogni ordine.": "Con la Famous Card ganas puntos en cada pedido."
  },
  "fr": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -941,7 +955,14 @@ window.FFC_I18N = {
   "Ogni offerta vale una volta a testa: guarda le altre!": "Chaque offre est valable une fois par personne : regarde les autres !",
   "È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.": "C'est le QR de ta Famous Card : montre-le en caisse et demande « {t} ». La caisse voit tes offres toute seule.",
   "sconto compleanno": "réduction d'anniversaire",
-  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Les offres et la réduction d'anniversaire ne se cumulent pas : tu en utilises une à la fois."
+  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Les offres et la réduction d'anniversaire ne se cumulent pas : tu en utilises une à la fois.",
+  "Hai completato l'ordine?": "Commande terminée ?",
+  "Sì, ho ordinato": "Oui, j'ai commandé",
+  "Ti aspettiamo <span class=\"script\">da Famous</span>": "On t'attend <span class=\"script\">chez Famous</span>",
+  "Passa a ritirarlo in {address}, {city}.": "Viens le retirer au {address}, {city}.",
+  "Al ritiro fai scansionare la Famous Card: così ricevi i punti dell'ordine.": "Au retrait, fais scanner ta Famous Card : tu reçois les points de la commande.",
+  "Mostra la Famous Card": "Montrer la Famous Card",
+  "Con la Famous Card guadagni punti a ogni ordine.": "Avec la Famous Card, tu gagnes des points à chaque commande."
  },
  "de": {
   "Famous <span class=\"script\">App</span>": "Famous <span class=\"script\">App</span>",
@@ -1254,7 +1275,14 @@ window.FFC_I18N = {
   "Ogni offerta vale una volta a testa: guarda le altre!": "Jedes Angebot gilt einmal pro Person: Schau dir die anderen an!",
   "È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.": "Das ist der QR deiner Famous Card: Zeig ihn an der Kasse und frag nach „{t}“. Die Kasse sieht deine Angebote von selbst.",
   "sconto compleanno": "Geburtstagsrabatt",
-  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Angebote und Geburtstagsrabatt sind nicht kombinierbar: Du nutzt immer nur eins."
+  "Offerte e sconto compleanno non si sommano: ne usi uno per volta.": "Angebote und Geburtstagsrabatt sind nicht kombinierbar: Du nutzt immer nur eins.",
+  "Hai completato l'ordine?": "Bestellung abgeschlossen?",
+  "Sì, ho ordinato": "Ja, bestellt",
+  "Ti aspettiamo <span class=\"script\">da Famous</span>": "Bis gleich <span class=\"script\">bei Famous</span>",
+  "Passa a ritirarlo in {address}, {city}.": "Hol sie ab: {address}, {city}.",
+  "Al ritiro fai scansionare la Famous Card: così ricevi i punti dell'ordine.": "Lass bei der Abholung deine Famous Card scannen: So bekommst du die Punkte für die Bestellung.",
+  "Mostra la Famous Card": "Famous Card zeigen",
+  "Con la Famous Card guadagni punti a ogni ordine.": "Mit der Famous Card sammelst du bei jeder Bestellung Punkte."
  }
 },
 };

@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '24';
+  const BUILD = '25';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -1276,6 +1276,7 @@
 
   let portalFrame = null;
   let slowTimer = null;
+  let externalAt = 0;          // quando il cliente ha aperto l'ordine fuori dall'app (browser)
 
   function portalStarted() {
     return Boolean(portalFrame);
@@ -1321,6 +1322,7 @@
     }
     $('[data-portal-loading]').hidden = false;
     $('[data-portal-fallback]').hidden = true;
+    $('[data-portal-done]').hidden = true;
 
     portalFrame = document.createElement('iframe');
     portalFrame.className = 'portal__iframe';
@@ -1328,7 +1330,12 @@
     portalFrame.allow = 'payment *; geolocation *; clipboard-write';
     portalFrame.referrerPolicy = 'strict-origin-when-cross-origin';
     portalFrame.src = C.links.orderUrl;
+    // Qromo è una pagina sola: mentre il cliente sceglie e usa il carrello il riquadro non cambia pagina.
+    // Dopo il pagamento invece passa alle sue pagine di attesa e di conferma: lì chiediamo se ha finito.
+    let loads = 0;
     portalFrame.addEventListener('load', () => {
+      loads += 1;
+      if (loads > 1) $('[data-portal-done]').hidden = false;
       clearTimeout(slowTimer);
       $('[data-portal-loading]').hidden = true;
       $('[data-portal-fallback]').hidden = true;
@@ -1343,6 +1350,44 @@
     $('[data-portal]').hidden = true;
     $('[data-order-start]').hidden = false;
     renderResume();
+  }
+
+  // Ordine finito: si chiude Qromo (il prossimo ordine riparte pulito) e si torna nell'app
+  function orderDone() {
+    clearTimeout(slowTimer);
+    if (portalFrame) portalFrame.remove();
+    portalFrame = null;
+    externalAt = 0;
+    $('[data-portal-done]').hidden = true;
+    $('[data-order-badge]').hidden = true;
+    hidePortal();
+    store.set('famous.ultimoOrdine', Date.now());
+    const sede = (C.sedi || [])[0] || {};
+    const card = myCards().fidelity;
+    openSheet(`<div class="page-sheet page-sheet--done order-done">
+      <img src="../assets/img/brand/mascot.png" alt="" width="120" height="120">
+      <p class="display sheet__title" id="sheet-title">Ti aspettiamo <span class="script">da Famous</span></p>
+      <p class="order-done__where">${tr('Passa a ritirarlo in {address}, {city}.', { address: esc(sede.address || ''), city: esc(sede.city || '') })}</p>
+      ${sede.maps ? `<a class="chip-link" href="${esc(sede.maps)}" target="_blank" rel="noopener">${tr('Indicazioni')}</a>` : ''}
+      <div class="order-done__card">
+        ${card
+          ? `<p>${tr('Al ritiro fai scansionare la Famous Card: così ricevi i punti dell\'ordine.')}</p>
+             <button class="btn" type="button" data-show-qr="fidelity">${tr('Mostra la Famous Card')}</button>`
+          : `<p>${tr('Con la Famous Card guadagni punti a ogni ordine.')}</p>
+             <a class="btn" data-card-frame="fidelity" href="${esc(C.links.famousCard)}">${tr('Prendi la Famous Card gratis')}</a>`}
+      </div>
+      <button class="chip-link" type="button" data-sheet-close>${tr('Chiudi')}</button>
+    </div>`);
+  }
+
+  // Ordine aperto nel browser: al ritorno nell'app chiediamo se l'ha completato
+  function backFromExternal() {
+    if (document.visibilityState !== 'visible' || !externalAt) return;
+    if (Date.now() - externalAt < 30000) return;           // tornato subito: non ha ordinato
+    externalAt = 0;
+    if (location.hash !== '#/ordina') location.hash = '#/ordina';
+    showPortal();
+    $('[data-portal-done]').hidden = false;
   }
 
   // "Riprendi l'ordine" sulla scelta modalità, se il portale è già aperto
@@ -1523,7 +1568,7 @@
       sendForm(form);
     });
     document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-item],[data-offer],[data-coupon],[data-start-order],[data-open-allergens],[data-fav],[data-show-qr],[data-link-card],[data-unlink-card],[data-push-toggle],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume],[data-card-frame],[data-rate],[data-rate-skip],[data-lang-open],[data-set-lang]');
+      const t = e.target.closest('[data-item],[data-offer],[data-coupon],[data-start-order],[data-open-allergens],[data-fav],[data-show-qr],[data-link-card],[data-unlink-card],[data-push-toggle],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume],[data-card-frame],[data-rate],[data-rate-skip],[data-lang-open],[data-set-lang],[data-order-done],[data-portal-external]');
       if (!t) return;
       if (t.dataset.item) itemSheet(L.findItem(M, t.dataset.item));
       else if (t.dataset.offer) offerSheet();
@@ -1547,6 +1592,8 @@
       else if (t.hasAttribute('data-rate-skip')) skipRating();
       else if (t.hasAttribute('data-lang-open')) langSheet();
       else if (t.dataset.setLang) setLang(t.dataset.setLang);
+      else if (t.hasAttribute('data-order-done')) orderDone();
+      else if (t.hasAttribute('data-portal-external')) externalAt = Date.now();   // il link si apre da solo
     });
     document.addEventListener('click', (e) => {
       if (e.target.closest('[data-install-go],[data-gate-install]')) install();
@@ -1557,6 +1604,7 @@
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
     root.addEventListener('hashchange', route);
+    document.addEventListener('visibilitychange', backFromExternal);
     setInterval(renderStatus, 60000);
   }
 

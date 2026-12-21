@@ -388,6 +388,21 @@ body[data-tab="ordina"] .screens { overflow: hidden; padding-bottom: 0; }
 }
 .portal__help strong { color: var(--red); }
 
+/* ---------- Portale: ordine finito, si torna nell'app ---------- */
+.portal__done {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; background: var(--navy); color: var(--cream);
+  font-weight: 800; font-size: 0.92rem; animation: done-in 260ms ease-out;
+}
+.portal__done .btn { flex-shrink: 0; }
+@keyframes done-in { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+.order-done__where { margin: 0; }
+.order-done__where b { display: block; }
+.order-done__card { margin: 10px 0 0; padding: 12px; border: 2px solid var(--navy); border-radius: 14px; background: var(--cream-2); width: 100%; }
+.order-done__card p { margin: 0 0 10px; }
+.order-done .chip-link { margin-top: 4px; }
+.page-sheet.order-done a.btn { color: var(--btn-fg); text-decoration: none; }
+
 
 /* ---------- Schermata di installazione (aperta dal browser del telefono) ---------- */
 html.is-gated .phone { display: none; }
