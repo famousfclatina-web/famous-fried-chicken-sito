@@ -55,6 +55,7 @@
           <h1 class="display hello__title" data-hello>Che fame <span class="script">hai</span> oggi?</h1>
         </div>
 
+        <div class="pickup" data-pickup hidden></div>
         <div class="today" data-today hidden></div>
         <div class="rate" data-rating-box hidden></div>
 
@@ -134,8 +135,16 @@
           <h1 class="display screen-head__title">Il <span class="script">menu</span></h1>
           <button class="chip-link" type="button" data-open-allergens>Info allergeni</button>
         </div>
+        <div class="search" role="search">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <input class="search__input" type="search" data-menu-search placeholder="Cerca nel menu" aria-label="Cerca nel menu" autocomplete="off" enterkeyhint="search">
+          <button class="search__clear" type="button" data-search-clear aria-label="Cancella la ricerca" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
         <nav class="cats" aria-label="Categorie" data-cats></nav>
         <div class="menu-list" data-menu></div>
+        <div class="menu-list search-results" data-search-results aria-live="polite" hidden></div>
       </section>
 
       <!-- ORDINA: scelta modalità, poi portale con Qromo dentro l'app -->

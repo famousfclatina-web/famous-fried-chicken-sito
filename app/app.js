@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '25';
+  const BUILD = '26';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -177,6 +177,61 @@
       });
     }, { root: $('.screens'), rootMargin: '-35% 0px -60% 0px' });
     $$('[data-sec]').forEach((s) => spy.observe(s));
+  }
+
+  // ---------- Ricerca nel menu ----------
+  // Cerca in nome, descrizione e categoria (anche nella lingua scelta), senza badare ad accenti e maiuscole.
+  // "piccante" e "vegetariano" trovano i prodotti con quella caratteristica.
+  const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const CAT_WORDS = {
+    'Combo Menù': 'combo menu', 'Chicken Burgers': 'panino panini hamburger burger',
+    'Wings': 'ali alette ala', 'Tenders Chicken': 'straccetti filetti strips', 'Extra Sides': 'contorni contorno',
+    'Fries': 'patatine patate frites pommes', 'Salse DIP': 'salsa sauce', 'Birre': 'birra beer bier',
+    'Bevande Analcoliche': 'bibita bibite bevanda drink drinks bere acqua',
+  };
+  const SPICY = 'piccante piccanti spicy hot picante epice epicee scharf';
+  const CHICKEN = 'pollo chicken poulet hahnchen huhn';
+  const VEG = 'vegetariano vegetariana vegetarian veggie veg vegetarien vegetarienne vegetarisch';
+  let searchIndex = null;
+  function buildSearchIndex() {
+    const seen = new Set();
+    searchIndex = [];
+    M.categories.forEach((c) => c.items.forEach((item) => {
+      if (seen.has(item.id)) return;
+      seen.add(item.id);
+      const base = fold([item.name, item.description, tr(item.description || ''), c.name, tr(c.name), CAT_WORDS[c.name] || ''].join(' '));
+      searchIndex.push({ item, text: [base, /pollo|chicken|wings|tender|nugget/.test(base) && !isVeg(item) ? CHICKEN : '',
+        item.spice ? SPICY : '', isVeg(item) ? VEG : ''].join(' ') });
+    }));
+  }
+  function runSearch() {
+    const input = $('[data-menu-search]');
+    const q = input.value.trim();
+    const box = $('[data-search-results]');
+    const on = q.length > 0;
+    $('[data-search-clear]').hidden = !on;
+    $('[data-menu]').hidden = on;
+    $('[data-cats]').hidden = on;
+    box.hidden = !on;
+    if (!on) { box.innerHTML = ''; return; }
+    if (!searchIndex) buildSearchIndex();
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    const found = searchIndex.filter((x) => words.every((w) => x.text.includes(w))).map((x) => x.item);
+    const tip = (w) => `<button class="cat" type="button" data-search-tip="${esc(tr(w))}">${esc(tr(w))}</button>`;
+    box.innerHTML = found.length
+      ? `<p class="search-results__count">${found.length === 1 ? tr('1 prodotto') : tr('{n} prodotti', { n: found.length })}</p>${found.map(itemRow).join('')}`
+      : `<div class="search-results__empty">
+          <img src="../assets/img/brand/mascot.png" alt="" width="90" height="90">
+          <p><strong>${tr('Nessun prodotto per «{q}»', { q: esc(q) })}</strong></p>
+          <p>${tr('Prova con:')}</p>
+          <div class="search-results__tips">${['pollo', 'piccante', 'vegetariano', 'patatine', 'salsa'].map(tip).join('')}</div>
+        </div>`;
+  }
+  function clearSearch() {
+    const input = $('[data-menu-search]');
+    if (!input || !input.value) return;
+    input.value = '';
+    runSearch();
   }
 
   function scrollToCategory(slug) {
@@ -1215,6 +1270,7 @@
     const html = `<h2 class="display menu-sec__title">I tuoi <span class="script">preferiti</span></h2>${items.map(itemRow).join('')}`;
     if (sec) sec.innerHTML = html;
     else $('[data-menu]').insertAdjacentHTML('afterbegin', `<section class="menu-sec" id="cat-preferiti" data-sec="preferiti">${html}</section>`);
+    if ($('[data-menu-search]').value.trim()) runSearch();     // aggiorna i cuori anche nei risultati
   }
 
   // ---------- Minimappa delle sedi ----------
@@ -1361,7 +1417,8 @@
     $('[data-portal-done]').hidden = true;
     $('[data-order-badge]').hidden = true;
     hidePortal();
-    store.set('famous.ultimoOrdine', Date.now());
+    store.set(LAST_ORDER_KEY, Date.now());
+    renderPickup();
     const sede = (C.sedi || [])[0] || {};
     const card = myCards().fidelity;
     openSheet(`<div class="page-sheet page-sheet--done order-done">
@@ -1378,6 +1435,36 @@
       </div>
       <button class="chip-link" type="button" data-sheet-close>${tr('Chiudi')}</button>
     </div>`);
+  }
+
+  // Home: per 2 ore dopo l'ordine, "il tuo ordine ti aspetta" con la Famous Card pronta da mostrare
+  const LAST_ORDER_KEY = 'famous.ultimoOrdine';
+  const PICKUP_MS = 2 * 60 * 60 * 1000;
+  function renderPickup() {
+    const box = $('[data-pickup]');
+    const at = Number(store.get(LAST_ORDER_KEY, 0)) || 0;
+    const on = at && Date.now() - at < PICKUP_MS;
+    box.hidden = !on;
+    if (!on) { box.innerHTML = ''; return; }
+    const sede = (C.sedi || [])[0] || {};
+    const card = myCards().fidelity;
+    box.innerHTML = `
+      <span class="pickup__icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 18h28l-2.5 22a2 2 0 01-2 1.8H14.5a2 2 0 01-2-1.8zM17 18v-4a7 7 0 0114 0v4" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/></svg></span>
+      <span class="pickup__text">
+        <strong>${tr('Il tuo ordine ti aspetta')}</strong>
+        <span>${tr('Ritiro in {address}, {city}', { address: esc(sede.address || ''), city: esc(sede.city || '') })}</span>
+      </span>
+      <button class="pickup__x" type="button" data-pickup-done aria-label="${tr('Ho ritirato')}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+      <span class="pickup__actions">
+        ${card ? `<button class="btn btn--small" type="button" data-show-qr="fidelity">${tr('Mostra la Famous Card')}</button>` : ''}
+        ${sede.maps ? `<a class="btn btn--small btn--cream" href="${esc(sede.maps)}" target="_blank" rel="noopener">${tr('Indicazioni')}</a>` : ''}
+      </span>`;
+  }
+  function pickupDone() {
+    store.set(LAST_ORDER_KEY, 0);
+    renderPickup();
   }
 
   // Ordine aperto nel browser: al ritorno nell'app chiediamo se l'ha completato
@@ -1536,6 +1623,7 @@
     document.body.dataset.tab = tab;
     const screens = $('.screens');
     if (tab === 'menu' && parts[1]) {
+      clearSearch();
       requestAnimationFrame(() => scrollToCategory(parts[1]));
     } else {
       screens.scrollTop = 0;
@@ -1568,7 +1656,7 @@
       sendForm(form);
     });
     document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-item],[data-offer],[data-coupon],[data-start-order],[data-open-allergens],[data-fav],[data-show-qr],[data-link-card],[data-unlink-card],[data-push-toggle],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume],[data-card-frame],[data-rate],[data-rate-skip],[data-lang-open],[data-set-lang],[data-order-done],[data-portal-external]');
+      const t = e.target.closest('[data-item],[data-offer],[data-coupon],[data-start-order],[data-open-allergens],[data-fav],[data-show-qr],[data-link-card],[data-unlink-card],[data-push-toggle],[data-open-map],[data-map-list],[data-open-page],[data-sheet-close],[data-portal-close],[data-portal-reload],[data-resume],[data-card-frame],[data-rate],[data-rate-skip],[data-lang-open],[data-set-lang],[data-order-done],[data-portal-external],[data-pickup-done],[data-search-clear],[data-search-tip]');
       if (!t) return;
       if (t.dataset.item) itemSheet(L.findItem(M, t.dataset.item));
       else if (t.dataset.offer) offerSheet();
@@ -1593,6 +1681,9 @@
       else if (t.hasAttribute('data-lang-open')) langSheet();
       else if (t.dataset.setLang) setLang(t.dataset.setLang);
       else if (t.hasAttribute('data-order-done')) orderDone();
+      else if (t.hasAttribute('data-pickup-done')) pickupDone();
+      else if (t.hasAttribute('data-search-clear')) { clearSearch(); $('[data-menu-search]').focus(); }
+      else if (t.dataset.searchTip) { $('[data-menu-search]').value = t.dataset.searchTip; runSearch(); }
       else if (t.hasAttribute('data-portal-external')) externalAt = Date.now();   // il link si apre da solo
     });
     document.addEventListener('click', (e) => {
@@ -1606,6 +1697,10 @@
     root.addEventListener('hashchange', route);
     document.addEventListener('visibilitychange', backFromExternal);
     setInterval(renderStatus, 60000);
+    setInterval(renderPickup, 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderPickup(); });
+    $('[data-menu-search]').addEventListener('input', runSearch);
+    $('[data-menu-search]').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
   }
 
   function init() {
@@ -1621,6 +1716,7 @@
     renderCards();
     renderHello();
     renderRating();
+    renderPickup();
     if (Object.keys(myCards()).length) refreshCards();
     bindEvents();
     document.addEventListener('change', (e) => {       // modulo "Collega la card": il link "falla gratis" segue la carta scelta

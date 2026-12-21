@@ -186,6 +186,38 @@ body[data-tab="ordina"] .screens { overflow: hidden; padding-bottom: 0; }
   background: #fff;
 }
 .cat.is-on { background: var(--navy); color: var(--cream); }
+/* ---------- Ricerca nel menu ---------- */
+.search { position: relative; margin: 0 0 4px; }
+.search__input {
+  width: 100%; padding: 12px 44px 12px 42px; border-radius: 999px;
+  border: 2.5px solid var(--navy); background: #fff; font: inherit; font-weight: 700; font-size: 1rem;
+  color: var(--navy); -webkit-appearance: none; appearance: none;
+}
+.search__input::-webkit-search-cancel-button { display: none; }
+.search__input:focus { outline: none; box-shadow: 3px 3px 0 var(--navy); }
+.search__icon { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--navy); pointer-events: none; }
+.search__clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--navy); cursor: pointer; }
+.search__clear svg { width: 18px; height: 18px; }
+.search-results__count { margin: 14px 0 0; font-size: 0.85rem; font-weight: 800; color: var(--navy-soft); }
+.search-results__empty { padding: 30px 8px; text-align: center; }
+.search-results__empty img { width: 90px; }
+.search-results__empty p { margin: 8px 0 0; }
+.search-results__tips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+
+/* ---------- Home: ordine da ritirare ---------- */
+.pickup {
+  display: grid; grid-template-columns: 48px 1fr 32px; gap: 12px; align-items: center;
+  margin: 0 0 14px; padding: 12px 12px 12px 14px; border: 2.5px solid var(--navy); border-radius: 18px;
+  background: var(--yellow); box-shadow: 3px 3px 0 var(--navy);
+}
+.pickup__icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: var(--yellow); }
+.pickup__icon svg { width: 26px; height: 26px; }
+.pickup__text strong { display: block; font-family: var(--font-display); text-transform: uppercase; font-size: 1.05rem; line-height: 1.1; }
+.pickup__text span { display: block; font-size: 0.85rem; margin-top: 2px; }
+.pickup__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.pickup__x { align-self: start; width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: none; color: var(--navy); cursor: pointer; }
+.pickup__x svg { width: 18px; height: 18px; }
+
 .menu-sec { padding-top: 18px; }
 .menu-sec__title { font-size: 1.7rem; margin-bottom: 4px; }
 .item {
