@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '26';
+  const BUILD = '27';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -143,9 +143,9 @@
       <button class="item${out ? ' is-out' : ''}" type="button" data-item="${item.id}">
         <span class="item__text">
           <span class="item__name">${esc(item.name)} ${spice(item.spice)}</span>
-          ${item.description ? `<span class="item__desc">${esc(item.description)}</span>` : ''}
+          ${item.description ? `<span class="item__desc">${esc(tr(item.description))}</span>` : ''}
           <span class="item__meta">
-            ${M.bestSellers.includes(item.id) ? '<span class="tag tag--star">★ Più ordinato</span>' : ''}
+            ${M.bestSellers.includes(item.id) ? `<span class="tag tag--star">${tr('★ Più ordinato')}</span>` : ''}
             ${isVeg(item) ? '<span class="tag tag--veg">Vegetariano</span>' : ''}
             ${out ? '<span class="tag tag--out">Esaurito</span>' : ''}
           </span>
@@ -160,10 +160,10 @@
 
   function renderMenu() {
     $('[data-cats]').innerHTML = M.categories.map((c) => `
-      <a class="cat" href="#/menu/${esc(c.slug)}" data-cat="${esc(c.slug)}">${esc(c.name)}</a>`).join('');
+      <a class="cat" href="#/menu/${esc(c.slug)}" data-cat="${esc(c.slug)}">${esc(tr(c.name))}</a>`).join('');
     $('[data-menu]').innerHTML = M.categories.map((c) => `
       <section class="menu-sec" id="cat-${esc(c.slug)}" data-sec="${esc(c.slug)}">
-        <h2 class="display menu-sec__title">${esc(c.name)}</h2>
+        <h2 class="display menu-sec__title">${esc(tr(c.name))}</h2>
         ${c.items.map(itemRow).join('')}
       </section>`).join('');
 
@@ -262,7 +262,9 @@
     return nav || 'it';
   }
   const LANG = lang();
-  const DICT = (I18N.dict && I18N.dict[LANG]) || null;
+  // Testi dell'app + testi del menu (menu-i18n.js: descrizioni, categorie, opzioni di Qromo)
+  const MENU_DICT = (root.FFC_MENU_I18N || {})[LANG];
+  const DICT = (I18N.dict && I18N.dict[LANG]) ? { ...I18N.dict[LANG], ...(MENU_DICT || {}) } : null;
   const dateLocale = () => ({ it: 'it-IT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE' })[LANG] || 'it-IT';
   function tr(s, vars) {
     let out = (DICT && DICT[s]) || s;
@@ -363,14 +365,14 @@
     const all = allergensFor(item);
     const cat = categoryOf(item);
     const options = (item.options || []).filter((g) => g.choices.length)
-      .map((g) => `<li><strong>${esc(g.name)}</strong> ${g.choices.slice(0, 6).map((c) => esc(c.name)).join(', ')}${g.choices.length > 6 ? '…' : ''}</li>`).join('');
+      .map((g) => `<li><strong>${esc(tr(g.name))}</strong> ${g.choices.slice(0, 6).map((c) => esc(tr(c.name))).join(', ')}${g.choices.length > 6 ? '…' : ''}</li>`).join('');
     openSheet(`
       <div class="pd">
         <img class="pd__img" src="${esc(asset(item.image))}" alt="${esc(item.name)}" width="640" height="640">
         ${cat ? `<p class="kicker">${esc(cat.name)}</p>` : ''}
         <h2 id="sheet-title" class="display pd__name">${esc(item.name)} ${spice(item.spice)}</h2>
         <button class="fav-btn${isFav(item.id) ? ' is-on' : ''}" type="button" data-fav="${item.id}" data-fav-label="1" aria-pressed="${isFav(item.id)}">${HEART}<span>${isFav(item.id) ? 'Nei preferiti' : 'Aggiungi ai preferiti'}</span></button>
-        ${item.description ? `<p class="pd__desc">${esc(item.description)}</p>` : ''}
+        ${item.description ? `<p class="pd__desc">${esc(tr(item.description))}</p>` : ''}
         ${options ? `<div class="pd__box"><p class="pd__label">Puoi personalizzarlo</p><ul class="pd__opts" role="list">${options}</ul></div>` : ''}
         <div class="pd__box">
           <p class="pd__label">Allergeni</p>

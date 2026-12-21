@@ -25,6 +25,8 @@ jobs:
       - name: Scarica gli ultimi post Instagram (Behold)
         # Se il feed non risponde il sito resta com'è e il menu si aggiorna lo stesso
         run: python3 tools/build_instagram.py || echo "Instagram non aggiornato in questo giro"
+      - name: Testi del menu da tradurre nell'app
+        run: python3 tools/check_menu_i18n.py || true
       - name: Test della logica
         run: node --test tests/menu-logic.test.js
       - name: Salva se cambiato
