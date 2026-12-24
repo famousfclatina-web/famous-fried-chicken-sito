@@ -80,8 +80,8 @@ window.FFC_MENU = {
           "pairsWith": [
             820898,
             828529,
-            827836,
-            828528
+            828528,
+            827836
           ],
           "options": [
             {
@@ -509,8 +509,8 @@ window.FFC_MENU = {
           "pairsWith": [
             828474,
             820902,
-            820899,
-            828475
+            828475,
+            820904
           ],
           "options": [
             {
@@ -1370,9 +1370,9 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
+            820898,
             820897,
-            828528,
-            820898
+            828528
           ],
           "options": [
             {
@@ -3300,7 +3300,9 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             828529,
-            820897
+            820897,
+            827825,
+            820898
           ],
           "options": []
         },
@@ -3343,9 +3345,7 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            820898,
             820897,
-            828529,
             820902
           ],
           "options": [
@@ -3427,7 +3427,9 @@ window.FFC_MENU = {
           "available": true,
           "spice": 2,
           "tags": [],
-          "pairsWith": [],
+          "pairsWith": [
+            828528
+          ],
           "options": []
         },
         {
@@ -3518,7 +3520,7 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            828475
+            828529
           ],
           "options": []
         },
@@ -3534,8 +3536,7 @@ window.FFC_MENU = {
           "pairsWith": [
             828530,
             828463,
-            828529,
-            827833
+            828529
           ],
           "options": []
         },
@@ -3655,7 +3656,8 @@ window.FFC_MENU = {
           "pairsWith": [
             828529,
             828475,
-            828530
+            828530,
+            828528
           ],
           "options": []
         },
