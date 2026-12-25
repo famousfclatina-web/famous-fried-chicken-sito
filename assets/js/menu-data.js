@@ -1,6 +1,6 @@
 /* Generato da tools/build_menu_data.py: non modificare a mano, rilancia lo script. */
 window.FFC_MENU = {
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "source": "https://famousfriedchicken.qromo.it/",
   "business": {
     "name": "Famous Fried Chicken",
@@ -1371,8 +1371,8 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             820898,
-            820897,
-            828528
+            828528,
+            820897
           ],
           "options": [
             {
@@ -1725,8 +1725,8 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             820897,
-            820898,
             820904,
+            820898,
             820902
           ],
           "options": [
@@ -2079,6 +2079,7 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
+            828528,
             820897
           ],
           "options": [
@@ -2842,7 +2843,9 @@ window.FFC_MENU = {
           "available": true,
           "spice": 0,
           "tags": [],
-          "pairsWith": [],
+          "pairsWith": [
+            838150
+          ],
           "options": [
             {
               "id": 176562,
@@ -3044,9 +3047,7 @@ window.FFC_MENU = {
           "available": true,
           "spice": 0,
           "tags": [],
-          "pairsWith": [
-            828529
-          ],
+          "pairsWith": [],
           "options": [
             {
               "id": 176567,
@@ -3301,8 +3302,7 @@ window.FFC_MENU = {
           "pairsWith": [
             828529,
             820897,
-            827825,
-            820898
+            827825
           ],
           "options": []
         },
@@ -3346,7 +3346,7 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             820897,
-            820902
+            820898
           ],
           "options": [
             {
@@ -3588,8 +3588,7 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            828529,
-            828528
+            828529
           ],
           "options": []
         },
@@ -3623,10 +3622,10 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            828529,
             828530,
+            828529,
             828528,
-            828475
+            820904
           ],
           "options": []
         },
