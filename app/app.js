@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '27';
+  const BUILD = '28';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -573,18 +573,22 @@
   // Le crea il gestionale delle carte; in cassa basta il QR della Famous Card. In più, per il compleanno,
   // −10% sullo scontrino il giorno prima, il giorno e il giorno dopo.
   const COUPONS_SEEN = 'famous.offerte.viste';
-  let coupons = null; let couponsAt = 0; let couponsBusy = false;
+  let coupons = null; let couponsAt = 0; let couponsBusy = null;
 
-  async function loadCoupons(force) {
-    if (couponsBusy || (!force && coupons && Date.now() - couponsAt < 5 * 60 * 1000)) return;
-    couponsBusy = true;
+  function loadCoupons(force) {
+    if (couponsBusy) return couponsBusy;                      // già in corso: si aspetta quella
+    if (!force && coupons && Date.now() - couponsAt < 5 * 60 * 1000) return Promise.resolve();
+    couponsBusy = fetchCoupons();
+    return couponsBusy;
+  }
+  async function fetchCoupons() {
     const card = myCards().fidelity;
     try {
       coupons = await api('/offerte' + (card ? `?code=${encodeURIComponent(card.code)}` : ''));
     } catch (e) {
       if (!coupons) coupons = { offers: [], birthday: null, error: true };
     }
-    couponsAt = Date.now(); couponsBusy = false;
+    couponsAt = Date.now(); couponsBusy = null;
     renderCoupons();
   }
 
@@ -599,7 +603,7 @@
     if (key === offersKey) return;
     offersKey = key;
     $('[data-offers-head]').innerHTML = tr('Le <span class="script">offerte</span>');
-    $('[data-offers-lead]').textContent = 'Le offerte della Famous Card: cambiano ogni settimana.';
+    $('[data-offers-lead]').textContent = 'Le offerte riservate a chi ha la Famous Card.';
     const data = coupons || { offers: [] };
     const b = birthdayOffer();
     const name = firstName();
@@ -640,7 +644,7 @@
           </span>
           <span class="coupon__cta">${o.used ? '✓ Usata' : has ? 'Usa' : '🔒'}</span>
         </button></li>`).join('')}</ul>
-        <p class="coupons__rule">Una volta a testa · solo in negozio · non cumulabili</p>`;
+        <p class="coupons__rule">Ogni QR vale una volta sola · solo in negozio · non cumulabili</p>`;
     }
     if (!has) {
       html += `
@@ -655,9 +659,9 @@
       <div class="deal-how">
         <p class="deal-how__title">Come si usa</p>
         <ol>
-          <li>Scegli l'offerta che vuoi: le trovi tutte qui e cambiano ogni settimana.</li>
-          <li>${tr('In cassa fai scansionare la tua <strong>Famous Card</strong> e chiedi l\'offerta: la cassa la riconosce da sola.')}</li>
-          <li>Ogni offerta vale una volta a testa, solo in negozio.</li>
+          <li>Scegli l'offerta che vuoi e toccala: ognuna ha il suo QR.</li>
+          <li>Fai scansionare il QR in cassa: l'offerta viene riconosciuta da sola.</li>
+          <li>Il QR vale una volta sola, solo in negozio.</li>
           <li>Per il tuo compleanno hai il −10% sullo scontrino: il giorno prima, il giorno stesso e il giorno dopo.</li>
           <li>Offerte e sconto compleanno non si sommano: ne usi uno per volta.</li>
         </ol>
@@ -689,6 +693,23 @@
     $('[data-offer-badge]').hidden = true;
   }
 
+  // Con il QR dell'offerta aperto: appena la cassa la registra, il foglio passa da solo a "Già usata"
+  let couponWatch = 0;
+  function watchCoupon(id, qr) {
+    clearInterval(couponWatch);
+    const until = Date.now() + 5 * 60 * 1000;
+    const started = Date.now();
+    couponWatch = setInterval(async () => {
+      const live = $(`[data-coupon-live="${id}"]`);
+      const closed = !live || !$('[data-sheet]').classList.contains('is-open');
+      if ((closed && Date.now() - started > 2000) || Date.now() > until) { clearInterval(couponWatch); return; }
+      if (closed || document.hidden) return;
+      await loadCoupons(true);
+      const o = ((coupons || {}).offers || []).find((x) => String(x.id) === String(id));
+      if (o && (o.used || o.qr !== qr) && $(`[data-coupon-live="${id}"]`)) { clearInterval(couponWatch); couponSheet(id); }
+    }, 4000);
+  }
+
   function couponSheet(id) {
     const card = myCards().fidelity;
     if (!card) { cardFrameSheet('fidelity'); return; }
@@ -713,18 +734,29 @@
         ${o.price ? `<p class="coupon-sheet__price"><b>${esc(o.price)}</b>${o.full ? ` <s>${esc(o.full)}</s>` : ''}</p>` : ''}
         ${o.detail ? `<p class="coupon-sheet__note">${esc(o.detail)}</p>` : ''}`;
       if (o.used) {
-        openSheet(`<div class="qr-sheet coupon-sheet">${head}<p class="qr-sheet__hint">Ogni offerta vale una volta a testa: guarda le altre!</p></div>`, { theme: 'famous' });
+        openSheet(`<div class="qr-sheet coupon-sheet">${head}<p class="qr-sheet__hint">Hai già usato questa offerta: guarda le altre!</p></div>`, { theme: 'famous' });
         return;
       }
     }
     const d = card.data;
+    const offer = id === 'bday' ? null : data.offers.find((x) => String(x.id) === String(id));
+    if (offer && !offer.qr) {      // offerte lette senza carta (appena collegata) o senza connessione: si ricaricano
+      openSheet(`<div class="qr-sheet coupon-sheet">${head}<p class="qr-sheet__hint">Controlla la connessione e riprova tra poco.</p></div>`, { theme: 'famous' });
+      loadCoupons(true).then(() => {
+        const o = (coupons.offers || []).find((x) => String(x.id) === String(id));
+        if (o && (o.qr || o.used) && $('.coupon-sheet')) couponSheet(id);
+      });
+      return;
+    }
+    if (offer) watchCoupon(id, offer.qr);
     openSheet(`
-      <div class="qr-sheet coupon-sheet">
+      <div class="qr-sheet coupon-sheet"${offer ? ` data-coupon-live="${esc(id)}"` : ''}>
         ${head}
-        <div class="qr-sheet__code">${qrImg(d)}</div>
+        <div class="qr-sheet__code">${qrImg(offer || d)}</div>
         <p class="qr-sheet__name">${esc(`${d.firstName} ${d.lastName}`)}</p>
-        <p class="qr-sheet__hint">${tr('È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.', { t: esc(id === 'bday' ? tr('sconto compleanno') : (data.offers.find((x) => String(x.id) === String(id)) || {}).title || '') })}</p>
-        <p class="qr-sheet__small">Una volta a testa · solo in negozio · non cumulabili</p>
+        <p class="qr-sheet__hint">${offer ? tr('Mostra questo QR in cassa: vale solo per questa offerta.')
+          : tr('È il QR della tua Famous Card: mostralo in cassa e chiedi «{t}». La cassa vede da sola le tue offerte.', { t: esc(tr('sconto compleanno')) })}</p>
+        <p class="qr-sheet__small">Ogni QR vale una volta sola · solo in negozio · non cumulabili</p>
       </div>`, { theme: 'famous' });
   }
 
