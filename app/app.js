@@ -14,7 +14,7 @@
   const TABS = ['home', 'menu', 'ordina', 'offerte', 'card'];
   const BANNER_EVERY_MS = 5000;
   const PORTAL_SLOW_MS = 12000;
-  const BUILD = '28';
+  const BUILD = '29';
 
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -593,6 +593,16 @@
   }
 
   const dayMonth = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '');
+  // Foto del prodotto; se manca o non si carica più (prodotto tolto dal menu) resta l'emoji.
+  const couponEmoji = (o, cls) => `<span class="${cls}__emoji" aria-hidden="true">${esc(o.emoji)}</span>`;
+  const couponPic = (o, cls) => (o.photo
+    ? `<img class="${cls}__photo" src="${esc(asset(o.photo))}" alt="" width="640" height="640" data-emoji="${esc(o.emoji)}">`
+    : couponEmoji(o, cls));
+  document.addEventListener('error', (e) => {
+    const m = e.target.matches && e.target.matches('img[data-emoji]') && /^(coupon(?:-sheet)?)__photo$/.exec(e.target.className);
+    if (m) e.target.outerHTML = couponEmoji({ emoji: e.target.dataset.emoji }, m[1]);
+  }, true);
+
   const birthdayOffer = () => (myCards().fidelity && coupons && coupons.birthday && !coupons.birthday.used ? coupons.birthday : null);
   const couponsNew = () => (coupons && coupons.offers || []).filter((o) => !o.used).map((o) => o.id).join(',');
 
@@ -636,7 +646,7 @@
     } else {
       html += `<ul class="coupons" role="list">${data.offers.map((o) => `
         <li><button class="coupon${o.used ? ' coupon--used' : ''}" type="button" data-coupon="${o.id}">
-          <span class="coupon__emoji" aria-hidden="true">${esc(o.emoji)}</span>
+          ${couponPic(o, 'coupon')}
           <span class="coupon__body">
             <span class="coupon__title">${esc(o.title)}</span>
             ${o.detail ? `<span class="coupon__detail">${esc(o.detail)}</span>` : ''}
@@ -728,7 +738,7 @@
       const o = data.offers.find((x) => String(x.id) === String(id));
       if (!o) return;
       head = `
-        <p class="coupon-sheet__emoji" aria-hidden="true">${esc(o.emoji)}</p>
+        ${couponPic(o, 'coupon-sheet')}
         <p class="coupon-sheet__kicker">${o.used ? tr('Già usata il {d}', { d: dayMonth(o.used_at) }) : 'Offerta Famous Card'}</p>
         <h2 id="sheet-title" class="display coupon-sheet__title">${esc(o.title)}</h2>
         ${o.price ? `<p class="coupon-sheet__price"><b>${esc(o.price)}</b>${o.full ? ` <s>${esc(o.full)}</s>` : ''}</p>` : ''}

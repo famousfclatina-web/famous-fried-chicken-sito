@@ -777,7 +777,7 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
 .bday__valid { font-size: 0.82rem; opacity: 0.9; }
 .coupons { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .coupon {
-  position: relative; width: 100%; display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center;
+  position: relative; width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
   padding: 12px 14px; text-align: left; cursor: pointer; color: var(--navy);
   background: #fff; border: 2.5px solid var(--navy); border-radius: 16px; box-shadow: 3px 3px 0 var(--navy);
 }
@@ -788,6 +788,7 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
 .coupon::before { left: -9px; clip-path: inset(0 0 0 50%); }
 .coupon::after { right: -9px; clip-path: inset(0 50% 0 0); }
 .coupon__emoji { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; background: var(--yellow); border: 2px solid var(--navy); border-radius: 14px; }
+.coupon__photo { width: 84px; height: 84px; object-fit: cover; background: #ececec; border: 2px solid var(--navy); border-radius: 14px; }
 .coupon__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .coupon__title { font-family: var(--font-display); text-transform: uppercase; font-size: 1.15rem; line-height: 1; }
 .coupon__detail { font-size: 0.8rem; color: var(--navy-soft); }
@@ -796,6 +797,7 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
 .coupon__cta { padding: 6px 12px; border-radius: 999px; background: var(--navy); color: var(--cream); font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.72rem; white-space: nowrap; }
 .coupon--used { opacity: 0.55; box-shadow: none; }
 .coupon--used .coupon__emoji { background: #ddd; }
+.coupon--used .coupon__photo { filter: grayscale(1); }
 .coupon--used .coupon__cta { background: #8a8799; }
 .coupons__rule { margin: 12px 0 0; text-align: center; font-size: 0.8rem; color: var(--navy-soft); }
 .coupons__wait { padding: 30px 0; text-align: center; color: var(--navy-soft); }
@@ -804,7 +806,8 @@ html.is-gated, html.is-gated body { background-color: var(--navy); }
 .coupons-lock__title { font-family: var(--font-display); text-transform: uppercase; font-size: 1.4rem; }
 .coupons-lock__text { margin: 6px 0 12px !important; font-size: 0.9rem; opacity: 0.9; }
 .coupons-lock__bday { margin-top: 12px !important; font-size: 0.85rem; color: var(--yellow); font-weight: 700; }
-.coupon-sheet__emoji { margin: 4px 0 0; font-size: 3rem; line-height: 1; }
+.coupon-sheet__photo { display: block; width: 104px; height: 104px; margin: 0 auto; object-fit: cover; background: #ececec; border: 3px solid var(--cream); border-radius: 20px; }
+.coupon-sheet__emoji { display: block; margin: 4px 0 0; font-size: 3rem; line-height: 1; }
 .coupon-sheet__kicker { margin: 6px 0 0; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; color: var(--yellow); }
 .coupon-sheet__title { margin: 4px 0 0; font-size: 2rem; line-height: 1; }
 .coupon-sheet__price { margin: 6px 0 0; font-size: 1.1rem; }
