@@ -2,12 +2,13 @@
    - Codice e dati del menu: prima la rete (così prezzi e disponibilità sono sempre quelli di oggi), cache se offline.
    - Foto e font: prima la cache, poi la rete.
    - Qromo e gli altri siti esterni non passano di qui: gli ordini vanno sempre in diretta. */
-const VERSION = 'famous-app-v30';
+const VERSION = 'famous-app-v31';
+// I file con ?v= devono avere la stessa versione scritta in app/index.html
 const SHELL = [
   './',
   './index.html',
   './app.css',
-  './app.js',
+  './app.js?v=20261228',
   './app-config.js',
   './i18n.js',
   './menu-i18n.js',
@@ -23,8 +24,8 @@ const SHELL = [
   '../assets/css/brand.css',
   '../assets/js/menu-data.js',
   '../assets/js/allergens-data.js',
-  '../assets/js/menu-logic.js',
-  '../assets/js/hours.js',
+  '../assets/js/menu-logic.js?v=20261228',
+  '../assets/js/hours.js?v=20261228',
   '../assets/fonts/archivo-var.woff2',
   '../assets/fonts/obviously-narrow-black.woff2',
   '../assets/fonts/obviously-narrow-bold.woff2',
