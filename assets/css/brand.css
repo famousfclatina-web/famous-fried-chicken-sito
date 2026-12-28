@@ -165,3 +165,21 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Avviso cookie tecnici (assets/js/cookie.js) ---------- */
+.cookie-note {
+  position: fixed; z-index: 50; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  max-width: 720px; margin-inline: auto; padding: 16px 18px;
+  display: flex; align-items: center; gap: 12px 20px;
+  background: var(--cream); color: var(--navy);
+  border: 3px solid var(--navy); border-radius: var(--radius-m); box-shadow: var(--shadow-sticker-lg);
+  font-size: 0.9rem; line-height: 1.4;
+}
+.cookie-note__text { flex: 1; }
+.cookie-note p { margin: 0; }
+.cookie-note .cookie-note__title { margin-bottom: 6px; font-size: 1.3rem; color: var(--red); }
+.cookie-note a { font-weight: 800; }
+.cookie-note .btn { flex: none; min-height: 44px; }
+@media (max-width: 560px) { .cookie-note { flex-direction: column; align-items: stretch; } }
+/* nel menu resta sopra la barra "Ordina online" */
+body:has(.m-cartbar) .cookie-note { bottom: calc(92px + env(safe-area-inset-bottom)); }
