@@ -10,7 +10,8 @@
  * @typedef {{ kind: 'included'|'single'|'multi'|'quantity', min: number, max: number, required: boolean }} GroupRule
  * @typedef {{ key: string, itemId: number, name: string, selection: Selection, summary: string[], unitPrice: number, qty: number }} CartLine
  * @typedef {{ day: number, open: string, close: string }} OpeningHours  day: 0 = lunedì … 6 = domenica (come Qromo)
- * @typedef {{ day: number, minutes: number }} Moment  minuti dalla mezzanotte, ora di Roma
+ * @typedef {{ date: string, open?: string, close?: string, closed?: boolean }} SpecialHours  data "2026-12-31": festivi e chiusure
+ * @typedef {{ day: number, minutes: number, date?: string }} Moment  minuti dalla mezzanotte, ora di Roma
  */
 (function (root, factory) {
   const api = factory();
@@ -26,6 +27,8 @@
   const DAY_NAMES_IT = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
   const DAYS_IN_WEEK = 7;
   const MINUTES_PER_HOUR = 60;
+  const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+  const MS_PER_DAY = MINUTES_PER_DAY * 60 * 1000;
 
   /** @param {number} cents @returns {string} */
   function formatPrice(cents) {
@@ -274,38 +277,66 @@
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   }
 
-  /** Giorno (0 = lunedì) e minuti correnti nel fuso di Roma. @param {Date} date @returns {Moment} */
+  /** Giorno (0 = lunedì), data e minuti correnti nel fuso di Roma. @param {Date} date @returns {Moment} */
   function romeNow(date) {
     const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Europe/Rome', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+      timeZone: 'Europe/Rome', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     }).formatToParts(date);
     const get = (type) => (parts.find((p) => p.type === type) || {}).value;
-    return { day: WEEKDAYS_EN.indexOf(get('weekday')), minutes: Number(get('hour')) * MINUTES_PER_HOUR + Number(get('minute')) };
+    return {
+      day: WEEKDAYS_EN.indexOf(get('weekday')),
+      date: `${get('year')}-${get('month')}-${get('day')}`,
+      minutes: Number(get('hour')) * MINUTES_PER_HOUR + Number(get('minute')),
+    };
+  }
+
+  /** Il giorno a distanza di offset da oggi, con gli orari veri di quella data (quelli speciali vincono). */
+  function dayPlan(hours, special, now, offset) {
+    const day = (now.day + offset + DAYS_IN_WEEK) % DAYS_IN_WEEK;
+    const date = now.date ? new Date(Date.parse(`${now.date}T00:00:00Z`) + offset * MS_PER_DAY).toISOString().slice(0, 10) : null;
+    const exceptions = date ? (special || []).filter((h) => h.date === date) : [];
+    const source = exceptions.length ? exceptions.filter((h) => !h.closed) : hours.filter((h) => h.day === day);
+    const slots = source.map((h) => ({ open: h.open, close: h.close })).sort((a, b) => toMinutes(a.open) - toMinutes(b.open));
+    return { day, date, special: exceptions.length > 0, slots };
+  }
+
+  /** I prossimi 7 giorni a partire da oggi, come su Google. @param {OpeningHours[]} hours @param {SpecialHours[]} special @param {Moment} now */
+  function weekHours(hours, special, now) {
+    return Array.from({ length: DAYS_IN_WEEK }, (_, offset) => dayPlan(hours, special, now, offset));
   }
 
   /**
-   * @param {OpeningHours[]} hours @param {Moment} now
+   * @param {OpeningHours[]} hours @param {Moment} now @param {SpecialHours[]} [special]
    * @returns {{ open: true, until: string } | { open: false, next: string|null, nextDay: number|null }}
    */
-  function openStatus(hours, now) {
-    const today = hours.find((h) => h.day === now.day);
-    if (today && now.minutes >= toMinutes(today.open) && now.minutes < toMinutes(today.close)) {
-      return { open: true, until: displayTime(today.close) };
+  function openStatus(hours, now, special) {
+    // Una chiusura dopo mezzanotte ("25:30") appartiene ancora al giorno prima
+    for (const offset of [0, -1]) {
+      const minutes = now.minutes - offset * MINUTES_PER_DAY;
+      const slot = dayPlan(hours, special, now, offset).slots.find((h) => minutes >= toMinutes(h.open) && minutes < toMinutes(h.close));
+      if (slot) return { open: true, until: displayTime(slot.close) };
     }
-    if (today && now.minutes < toMinutes(today.open)) {
-      return { open: false, next: today.open, nextDay: today.day };
-    }
-    for (let offset = 1; offset <= DAYS_IN_WEEK; offset += 1) {
-      const day = (now.day + offset) % DAYS_IN_WEEK;
-      const slot = hours.find((h) => h.day === day);
-      if (slot) return { open: false, next: slot.open, nextDay: day };
+    for (let offset = 0; offset <= DAYS_IN_WEEK; offset += 1) {
+      const plan = dayPlan(hours, special, now, offset);
+      const slot = plan.slots.find((h) => offset > 0 || now.minutes < toMinutes(h.open));
+      if (slot) return { open: false, next: slot.open, nextDay: plan.day };
     }
     return { open: false, next: null, nextDay: null };
   }
 
-  /** "24:00" (chiusura a mezzanotte) si legge "00:00". */
+  /** Ora da mostrare: "24:00" si legge "00:00", "25:30" si legge "01:30". */
   function displayTime(hhmm) {
-    return hhmm === '24:00' ? '00:00' : hhmm;
+    return toHHMM(toMinutes(hhmm) % MINUTES_PER_DAY);
+  }
+
+  /** "11:30 – 15:30", più fasce separate da virgola, "Chiuso" se non ce ne sono. */
+  function slotsText(slots) {
+    return slots.map((h) => `${displayTime(h.open)} – ${displayTime(h.close)}`).join(', ') || 'Chiuso';
+  }
+
+  /** "2026-12-31" → "31/12" */
+  function shortDate(date) {
+    return date.split('-').slice(1).reverse().join('/');
   }
 
   /** @param {number} day 0 = lunedì @returns {string} */
@@ -357,7 +388,7 @@
   return {
     formatPrice, escapeHtml, groupRule, groupCount, emptySelection, toggleChoice, stepChoice,
     validateSelection, unitPrice, describeSelection, createLine, addToCart, changeQty, cartTotal,
-    cartCount, allItems, findItem, minPrice, showcaseItems, suggestions, romeNow, openStatus, displayTime, dayName, hoursSummary, pickupSlots,
+    cartCount, allItems, findItem, minPrice, showcaseItems, suggestions, romeNow, openStatus, weekHours, slotsText, shortDate, displayTime, dayName, hoursSummary, pickupSlots,
     buildOrderMessage, whatsappUrl,
   };
 });

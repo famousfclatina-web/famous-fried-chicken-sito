@@ -45,7 +45,7 @@
   function renderStatus() {
     const pill = $('[data-open-status]');
     const now = L.romeNow(new Date());
-    const status = L.openStatus(menu.business.hours, now);
+    const status = L.openStatus(menu.business.hours, now, menu.business.specialHours);
     pill.classList.toggle('is-open', status.open);
     if (status.open) {
       pill.textContent = `Aperto ora · fino alle ${status.until}`;
@@ -100,6 +100,7 @@
 
   renderMenu();
   renderAllergens();
+  root.FFCHours.setup(menu.business, renderStatus);
   renderStatus();
   renderFooter();
   setupScrollSpy();

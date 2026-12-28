@@ -21,12 +21,15 @@
 
   function fillStatus() {
     const now = L.romeNow(new Date());
-    const status = L.openStatus(menu.business.hours, now);
+    const status = L.openStatus(menu.business.hours, now, menu.business.specialHours);
     $$('[data-open-status]').forEach((el) => {
       el.classList.toggle('is-open', status.open);
       el.classList.toggle('is-closed', !status.open);
       if (status.open) el.textContent = `Aperto ora · fino alle ${status.until}`;
-      else if (status.next) el.textContent = `Chiuso ora · riapre alle ${status.next}`;
+      else if (status.next) {
+        const when = status.nextDay === now.day ? '' : status.nextDay === (now.day + 1) % 7 ? 'domani ' : `${L.dayName(status.nextDay).toLowerCase()} `;
+        el.textContent = `Chiuso ora · riapre ${when}alle ${status.next}`;
+      }
     });
   }
 
@@ -90,14 +93,14 @@
   function fillHours() {
     const hours = [...menu.business.hours].sort((a, b) => a.day - b.day);
     if (!hours.length) return;
-    const today = L.romeNow(new Date()).day;
     const list = $('[data-hours]');
     if (list) {
-      list.innerHTML = hours.map((h) => `
-        <li class="${h.day === today ? 'is-today' : ''}"><span>${L.dayName(h.day)}</span><strong>${L.displayTime(h.open)} – ${L.displayTime(h.close)}</strong></li>`).join('');
+      // Come su Google: 7 giorni a partire da oggi, con festivi e chiusure già al loro posto
+      list.innerHTML = L.weekHours(hours, menu.business.specialHours, L.romeNow(new Date())).map((d, i) => `
+        <li class="${i === 0 ? 'is-today' : ''}${d.special ? ' is-special' : ''}"><span>${L.dayName(d.day)}${d.special ? ` ${L.shortDate(d.date)}` : ''}</span><strong>${L.slotsText(d.slots)}</strong></li>`).join('');
     }
     const opens = new Set(hours.map((h) => h.open));
-    if (opens.size === 1) {
+    if (opens.size === 1 && new Set(hours.map((h) => h.day)).size === 7) {
       $$('[data-hours-inline]').forEach((el) => { el.textContent = `Aperti tutti i giorni dalle ${L.displayTime(hours[0].open)}.`; });
     }
   }
@@ -244,6 +247,7 @@
   }
 
   if (menu && Array.isArray(menu.categories) && L) {
+    root.FFCHours.setup(menu.business, () => { fillStatus(); fillHours(); });
     fillStatus();
     fillSauces();
     fillBestSellers();

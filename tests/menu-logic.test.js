@@ -47,7 +47,7 @@ test('minPrice ignores sold-out items', () => {
 
 test('romeNow converts to Rome time with Monday as day 0', () => {
   // 2026-11-02 is a Monday; 11:30 UTC is 12:30 in Rome (CET).
-  assert.deepEqual(L.romeNow(new Date('2026-11-02T11:30:00Z')), { day: 0, minutes: 12 * 60 + 30 });
+  assert.deepEqual(L.romeNow(new Date('2026-11-02T11:30:00Z')), { day: 0, date: '2026-11-02', minutes: 12 * 60 + 30 });
 });
 
 test('groupRule classifies option groups', () => {
@@ -165,6 +165,25 @@ test('openStatus reports open and closing time inside opening hours', () => {
 test('openStatus reports the next opening when closed', () => {
   assert.deepEqual(L.openStatus(hours, { day: 2, minutes: 9 * 60 }), { open: false, next: '12:00', nextDay: 2 });
   assert.deepEqual(L.openStatus(hours, { day: 6, minutes: 23 * 60 + 30 }), { open: false, next: '12:00', nextDay: 0 });
+});
+
+test('special hours replace the regular ones on their date', () => {
+  const special = [{ date: '2026-12-31', open: '11:30', close: '15:30' }, { date: '2027-01-01', closed: true }];
+  const dec31 = (minutes) => ({ day: 3, date: '2026-12-31', minutes });
+  assert.deepEqual(L.openStatus(hours, dec31(11 * 60 + 40), special), { open: true, until: '15:30' });
+  assert.deepEqual(L.openStatus(hours, dec31(16 * 60), special), { open: false, next: '12:00', nextDay: 5 });
+  const week = L.weekHours(hours, special, dec31(0));
+  assert.deepEqual(week.slice(0, 3).map((d) => [d.date, d.special, L.slotsText(d.slots)]), [
+    ['2026-12-31', true, '11:30 – 15:30'], ['2027-01-01', true, 'Chiuso'], ['2027-01-02', false, '12:00 – 23:00'],
+  ]);
+  assert.equal(L.shortDate('2026-12-31'), '31/12');
+});
+
+test('openStatus handles split shifts and closing after midnight', () => {
+  const split = [{ day: 0, open: '12:00', close: '15:00' }, { day: 0, open: '18:00', close: '25:30' }];
+  assert.deepEqual(L.openStatus(split, { day: 0, minutes: 16 * 60 }), { open: false, next: '18:00', nextDay: 0 });
+  assert.deepEqual(L.openStatus(split, { day: 1, minutes: 60 }), { open: true, until: '01:30' });
+  assert.deepEqual(L.openStatus(split, { day: 1, minutes: 100 }), { open: false, next: '12:00', nextDay: 0 });
 });
 
 test('hoursSummary collapses identical days and names the others', () => {

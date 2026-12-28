@@ -232,7 +232,8 @@
 .where__subtitle { margin: 0 0 8px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; color: var(--red); }
 .hours { margin: 0 0 28px; padding-left: 1.2em; display: grid; gap: 6px; max-width: 380px; list-style: disc; }
 .hours li::marker { color: var(--red); }
-.hours li span { display: inline-block; min-width: 7.5em; font-weight: 700; }
+.hours li span { display: inline-block; min-width: 9.5em; font-weight: 700; }
+.hours .is-special strong { color: var(--red); }
 .hours li strong { font-weight: 800; font-variant-numeric: tabular-nums; }
 .hours .is-today span::after { content: " · oggi"; color: var(--red); font-weight: 800; }
 .where__actions { display: flex; flex-wrap: wrap; gap: 14px; }

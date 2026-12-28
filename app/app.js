@@ -54,7 +54,7 @@
   // ---------- Stato aperto / chiuso ----------
 
   function statusTexts() {
-    const s = L.openStatus(M.business.hours, L.romeNow(new Date()));
+    const s = L.openStatus(M.business.hours, L.romeNow(new Date()), M.business.specialHours);
     if (s.open) return { open: true, short: tr('Aperto · fino alle {t}', { t: s.until }), long: tr('Siamo aperti fino alle {t}. Ordina ora e ritira quando vuoi.', { t: s.until }) };
     if (!s.next) return { open: false, short: tr('Chiuso'), long: tr('Al momento siamo chiusi.') };
     const today = L.romeNow(new Date()).day === s.nextDay;
@@ -131,8 +131,13 @@
     const best = M.bestSellers.map((id) => L.findItem(M, id)).filter(Boolean);
     $('[data-bestsellers]').innerHTML = best.map(miniCard).join('');
     $('[data-address]').textContent = M.business.address.full.replace(', Italia', '');
-    $('[data-hours]').innerHTML = L.hoursSummary(M.business.hours)
-      .map((h) => `<li><span>${esc(h.label)}</span><span>${esc(h.time)}</span></li>`).join('');
+    renderHours();
+  }
+
+  /** 7 giorni a partire da oggi, con festivi e chiusure (assets/js/hours.js). */
+  function renderHours() {
+    $('[data-hours]').innerHTML = L.weekHours(M.business.hours, M.business.specialHours, L.romeNow(new Date()))
+      .map((d) => `<li><span>${esc(tr(L.dayName(d.day)))}${d.special ? ` ${esc(L.shortDate(d.date))}` : ''}</span><span>${d.slots.length ? esc(L.slotsText(d.slots)) : esc(tr('Chiuso'))}</span></li>`).join('');
   }
 
   // ---------- Menu ----------
@@ -1751,6 +1756,7 @@
     startTranslating();
     $('[data-lang-current]').textContent = `${I18N.flags[LANG] || ''} ${I18N.langs[LANG] || ''}`;
     bindLinks();
+    root.FFCHours.setup(M.business, () => { renderStatus(); renderHours(); });
     renderStatus();
     renderHome();
     renderMenu();
