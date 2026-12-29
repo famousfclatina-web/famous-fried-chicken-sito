@@ -28,7 +28,6 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 PINNED_FILE = ROOT / "tools" / "instagram_fissati.json"
 IMG_DIR = ROOT / "assets" / "img" / "instagram"
-DEFAULT_FEED = "https://feeds.behold.so/xf0AyBv5p7yRoYHL03oR"
 MAX_POSTS = 6  # il piano gratuito di Behold restituisce al massimo 6 post
 IMG_WIDTH = 640
 TIMEOUT_S = 30
@@ -167,8 +166,10 @@ def render_item(post: dict, image_src: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--feed", default=os.environ.get("INSTAGRAM_FEED_URL", DEFAULT_FEED))
+    parser.add_argument("--feed", default=os.environ.get("INSTAGRAM_FEED_URL", ""))
     args = parser.parse_args()
+    if not args.feed:
+        fail("manca INSTAGRAM_FEED_URL (segreto di GitHub), la griglia resta com'è")
 
     try:
         feed = json.loads(fetch(args.feed))

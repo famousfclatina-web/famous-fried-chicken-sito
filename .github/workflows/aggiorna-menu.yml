@@ -14,8 +14,8 @@ jobs:
   aggiorna:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
       - name: Installa cwebp
@@ -23,7 +23,10 @@ jobs:
       - name: Scarica il menu
         run: python3 tools/build_menu_data.py
       - name: Scarica gli ultimi post Instagram (Behold)
+        # L'indirizzo del feed sta nei segreti di GitHub (Settings > Secrets and variables > Actions), mai nel codice.
         # Se il feed non risponde il sito resta com'è e il menu si aggiorna lo stesso
+        env:
+          INSTAGRAM_FEED_URL: ${{ secrets.INSTAGRAM_FEED_URL }}
         run: python3 tools/build_instagram.py || echo "Instagram non aggiornato in questo giro"
       - name: Testi del menu da tradurre nell'app
         run: python3 tools/check_menu_i18n.py || true

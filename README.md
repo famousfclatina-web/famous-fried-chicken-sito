@@ -77,3 +77,12 @@ tests/                  test della logica: node --test tests/menu-logic.test.js
 - Orari: quelli normali sono in `tools/build_menu_data.py` (OPENING_HOURS); festivi e chiusure in `assets/js/hours.js` (SPECIAL_HOURS). Lo stesso file è pronto a leggere gli orari dal profilo Google tramite il server delle carte: si accende con `LIVE_URL`, dopo l'approvazione di Google.
 - Famous Card (programma fedeltà): box "Famous Card" e popup rimandano a https://ffccard.up.railway.app/famouscard.
 - Privacy e cookie: il sito non usa cookie né servizi esterni; il carrello è salvato solo nel browser del cliente. Aggiungi comunque l'informativa privacy del locale prima della pubblicazione.
+
+## Sicurezza
+
+- Nel repository (pubblico) non vanno mai chiavi, password o indirizzi di servizi privati: stanno nei segreti di GitHub
+  (Settings > Secrets and variables > Actions) o nelle variabili del server delle carte.
+- `INSTAGRAM_FEED_URL`: segreto con l'indirizzo del feed Instagram. Se manca, la griglia resta com'è e il menu si aggiorna lo stesso.
+- Ogni pagina ha una Content-Security-Policy nel `<head>`: per usare un nuovo servizio esterno va aggiunto lì.
+  Se cambia lo script in linea di `index.html` va ricalcolata la sua impronta `sha256`.
+- GSAP è bloccato con `integrity`: se si cambia versione vanno aggiornate anche le impronte.
