@@ -849,7 +849,7 @@
 
   async function sendForm(form) {
     const btn = form.querySelector('[type=submit]');
-    const data = new FormData(form);            // con l'eventuale CV in PDF
+    const data = new FormData(form);            // con l'eventuale PDF
     if (data.get('_honey')) return;             // compilato solo dai bot
     btn.disabled = true; btn.textContent = 'Invio…';
     try {

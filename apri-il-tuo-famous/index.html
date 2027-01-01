@@ -24,7 +24,7 @@
     <section class="f-card">
       <h1 class="display f-title">Apri il tuo <span class="script script--brand accent">Famous</span></h1>
       <p class="f-intro">Vuoi portare Famous Fried Chicken nella tua città? Lasciaci i tuoi contatti e qualche dettaglio sul progetto.</p>
-      <form class="f-form" action="https://card.famousfriedchicken.it/api/app/modulo" method="POST">
+      <form class="f-form" action="https://card.famousfriedchicken.it/api/app/modulo" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="modulo" value="apri">
         <input type="text" name="_honey" class="f-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="f-field"><span class="f-label">Nome e cognome <span aria-hidden="true">*</span></span>
@@ -39,6 +39,9 @@
           <select class="f-input" name="Locale" required><option value="">Seleziona</option><option>Sì</option><option>No</option><option>Sto valutando</option></select></label>
         <label class="f-field"><span class="f-label">Budget di investimento</span>
           <select class="f-input" name="Budget"><option value="">Seleziona</option><option>Fino a 50.000 €</option><option>50.000 – 100.000 €</option><option>100.000 – 200.000 €</option><option>Oltre 200.000 €</option></select></label>
+        <label class="f-field"><span class="f-label">Allegato in PDF</span>
+          <input class="f-input f-file" type="file" name="Allegato" accept="application/pdf,.pdf">
+          <span class="f-note">Presentazione, planimetria del locale o altro. Facoltativo, massimo 5 MB.</span></label>
         <label class="f-field"><span class="f-label">Messaggio</span>
           <textarea class="f-input" name="Messaggio" rows="4" maxlength="2000"></textarea></label>
         <label class="f-check"><input type="checkbox" name="Consenso privacy" value="Sì" required>

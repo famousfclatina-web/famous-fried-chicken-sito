@@ -1,21 +1,21 @@
-/* Moduli "Lavora con noi" e "Apri il tuo Famous": controllo del CV prima dell'invio e niente doppi invii.
+/* Moduli "Lavora con noi" e "Apri il tuo Famous": controllo del PDF prima dell'invio e niente doppi invii.
    I controlli veri li rifà il server delle carte (candidature.py); senza JavaScript il modulo parte lo stesso. */
 (function (root) {
   'use strict';
 
   const doc = root.document;
-  const CV_MAX = 5 * 1024 * 1024;
+  const PDF_MAX = 5 * 1024 * 1024;
 
-  function cvError(file) {
+  function pdfError(file) {
     if (!file) return '';
-    if (!/\.pdf$/i.test(file.name)) return 'Il CV deve essere un file PDF.';
-    if (file.size > CV_MAX) return 'Il CV è troppo grande: massimo 5 MB.';
+    if (!/\.pdf$/i.test(file.name)) return 'Scegli un file PDF.';
+    if (file.size > PDF_MAX) return 'Il file è troppo grande: massimo 5 MB.';
     return '';
   }
 
   doc.addEventListener('change', (e) => {
-    if (!e.target.matches('input[type=file][name=CV]')) return;
-    e.target.setCustomValidity(cvError(e.target.files[0]));
+    if (!e.target.matches('.f-form input[type=file]')) return;
+    e.target.setCustomValidity(pdfError(e.target.files[0]));
     e.target.reportValidity();
   });
 
