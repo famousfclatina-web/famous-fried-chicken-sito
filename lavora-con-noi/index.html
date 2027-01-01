@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://card.famousfriedchicken.it">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lavora con noi | Famous Fried Chicken Latina</title>
   <meta name="description" content="Candidati per lavorare da Famous Fried Chicken a Latina.">
@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="../assets/css/brand.css?v=20261228">
-  <link rel="stylesheet" href="../assets/css/forms.css">
+  <link rel="stylesheet" href="../assets/css/forms.css?v=20270101">
 </head>
 <body class="tray-pattern">
   <header class="f-header">
@@ -24,10 +24,8 @@
     <section class="f-card">
       <h1 class="display f-title">Lavora con <span class="script accent">noi</span></h1>
       <p class="f-intro">Cerchiamo persone con energia e voglia di fare. Raccontaci chi sei: ti ricontattiamo noi.</p>
-      <form class="f-form" action="https://formsubmit.co/info@famouslatina.com" method="POST">
-        <input type="hidden" name="_subject" value="Nuova candidatura - Lavora con noi">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_next" value="https://famousfriedchicken.it/grazie/">
+      <form class="f-form" action="https://card.famousfriedchicken.it/api/app/modulo" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="modulo" value="lavoro">
         <input type="text" name="_honey" class="f-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="f-field"><span class="f-label">Nome e cognome <span aria-hidden="true">*</span></span>
           <input class="f-input" type="text" name="Nome" autocomplete="name" required></label>
@@ -36,11 +34,14 @@
         <label class="f-field"><span class="f-label">Telefono <span aria-hidden="true">*</span></span>
           <input class="f-input" type="tel" name="Telefono" autocomplete="tel" required></label>
         <label class="f-field"><span class="f-label">Ruolo che ti interessa <span aria-hidden="true">*</span></span>
-          <select class="f-input" name="Ruolo" required><option value="">Seleziona</option><option>Cucina</option><option>Sala</option><option>Cassa</option><option>Altro</option></select></label>
+          <select class="f-input" name="Ruolo" required><option value="">Seleziona</option><option>Cucina</option><option>Cassa</option></select></label>
         <label class="f-field"><span class="f-label">Disponibilità <span aria-hidden="true">*</span></span>
           <select class="f-input" name="Disponibilita" required><option value="">Seleziona</option><option>Full time</option><option>Part time</option><option>Solo weekend</option></select></label>
         <label class="f-field"><span class="f-label">Città di residenza</span>
           <input class="f-input" type="text" name="Citta" autocomplete="address-level2"></label>
+        <label class="f-field"><span class="f-label">Il tuo CV in PDF</span>
+          <input class="f-input f-file" type="file" name="CV" accept="application/pdf,.pdf">
+          <span class="f-note">Facoltativo, massimo 5 MB.</span></label>
         <label class="f-field"><span class="f-label">Messaggio</span>
           <textarea class="f-input" name="Messaggio" rows="4" maxlength="2000"></textarea></label>
         <label class="f-check"><input type="checkbox" name="Consenso privacy" value="Sì" required>
@@ -50,6 +51,7 @@
       </form>
     </section>
   </main>
+  <script src="../assets/js/forms.js" defer></script>
   <script src="../assets/js/cookie.js" defer></script>
 </body>
 </html>

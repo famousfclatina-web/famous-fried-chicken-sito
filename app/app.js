@@ -849,16 +849,13 @@
 
   async function sendForm(form) {
     const btn = form.querySelector('[type=submit]');
-    const data = Object.fromEntries(new FormData(form));
-    if (data._honey) return;                    // compilato solo dai bot
-    delete data._next; delete data._honey;
+    const data = new FormData(form);            // con l'eventuale CV in PDF
+    if (data.get('_honey')) return;             // compilato solo dai bot
     btn.disabled = true; btn.textContent = 'Invio…';
     try {
-      const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data),
-      });
+      const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok || String(out.success) === 'false') throw new Error(out.message || res.status);
+      if (!res.ok || !out.ok) throw Object.assign(new Error(res.status), { reason: out.error });
       setSheetBody(`<div class="page-sheet page-sheet--done">
         <img src="../assets/img/brand/mascot.png" alt="" width="120" height="120">
         <p class="display sheet__title" id="sheet-title">Grazie, <span class="script">ricevuto!</span></p>
@@ -868,7 +865,7 @@
       btn.disabled = false; btn.textContent = 'Invia la richiesta';
       let msg = form.querySelector('.page-sheet__error');
       if (!msg) { msg = document.createElement('p'); msg.className = 'page-sheet__error'; btn.after(msg); }
-      msg.textContent = navigator.onLine ? 'Invio non riuscito. Riprova tra poco.' : 'Sei offline: collegati a internet e riprova.';
+      msg.textContent = navigator.onLine ? (err.reason || 'Invio non riuscito. Riprova tra poco.') : 'Sei offline: collegati a internet e riprova.';
     }
   }
 

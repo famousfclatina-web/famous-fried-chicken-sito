@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://card.famousfriedchicken.it">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Apri il tuo Famous | Famous Fried Chicken Latina</title>
   <meta name="description" content="Porta Famous Fried Chicken nella tua città: richiedi informazioni.">
@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="../assets/css/brand.css?v=20261228">
-  <link rel="stylesheet" href="../assets/css/forms.css">
+  <link rel="stylesheet" href="../assets/css/forms.css?v=20270101">
 </head>
 <body class="tray-pattern">
   <header class="f-header">
@@ -24,10 +24,8 @@
     <section class="f-card">
       <h1 class="display f-title">Apri il tuo <span class="script script--brand accent">Famous</span></h1>
       <p class="f-intro">Vuoi portare Famous Fried Chicken nella tua città? Lasciaci i tuoi contatti e qualche dettaglio sul progetto.</p>
-      <form class="f-form" action="https://formsubmit.co/info@famouslatina.com" method="POST">
-        <input type="hidden" name="_subject" value="Nuova richiesta - Apri il tuo Famous">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_next" value="https://famousfriedchicken.it/grazie/">
+      <form class="f-form" action="https://card.famousfriedchicken.it/api/app/modulo" method="POST">
+        <input type="hidden" name="modulo" value="apri">
         <input type="text" name="_honey" class="f-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="f-field"><span class="f-label">Nome e cognome <span aria-hidden="true">*</span></span>
           <input class="f-input" type="text" name="Nome" autocomplete="name" required></label>
@@ -50,6 +48,7 @@
       </form>
     </section>
   </main>
+  <script src="../assets/js/forms.js" defer></script>
   <script src="../assets/js/cookie.js" defer></script>
 </body>
 </html>
