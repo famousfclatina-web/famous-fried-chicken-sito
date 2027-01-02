@@ -1,6 +1,6 @@
 /* Generato da tools/build_menu_data.py: non modificare a mano, rilancia lo script. */
 window.FFC_MENU = {
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "source": "https://famousfriedchicken.qromo.it/",
   "business": {
     "name": "Famous Fried Chicken",
@@ -58,8 +58,8 @@ window.FFC_MENU = {
   "bestSellers": [
     820897,
     820898,
-    828529,
-    820885
+    828530,
+    820881
   ],
   "categories": [
     {
@@ -80,8 +80,8 @@ window.FFC_MENU = {
           "pairsWith": [
             820898,
             828529,
-            827833,
-            827832
+            828474,
+            828530
           ],
           "options": [
             {
@@ -508,8 +508,8 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             828529,
-            828474,
             828528,
+            828474,
             827829
           ],
           "options": [
@@ -1722,10 +1722,10 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            820904,
             820897,
-            828528,
-            820902
+            820904,
+            828530,
+            828528
           ],
           "options": [
             {
@@ -3146,8 +3146,8 @@ window.FFC_MENU = {
           "pairsWith": [
             820897,
             820898,
-            827833,
-            827832
+            820892,
+            828529
           ],
           "options": [
             {
@@ -3282,8 +3282,8 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             828529,
-            820897,
             828530,
+            820897,
             820898
           ],
           "options": []
@@ -3344,8 +3344,8 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            820897,
-            820905
+            820905,
+            820897
           ],
           "options": [
             {
@@ -3515,7 +3515,9 @@ window.FFC_MENU = {
           "available": true,
           "spice": 0,
           "tags": [],
-          "pairsWith": [],
+          "pairsWith": [
+            828529
+          ],
           "options": []
         },
         {
@@ -3529,7 +3531,6 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             828529,
-            827833,
             828530,
             828463
           ],
@@ -3570,7 +3571,8 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             827836,
-            828529
+            828529,
+            828474
           ],
           "options": []
         },
@@ -3619,9 +3621,9 @@ window.FFC_MENU = {
           "tags": [],
           "pairsWith": [
             828529,
-            820904,
+            828530,
             827833,
-            827835
+            820904
           ],
           "options": []
         },
@@ -3664,7 +3666,9 @@ window.FFC_MENU = {
           "spice": 0,
           "tags": [],
           "pairsWith": [
-            828529
+            828529,
+            828530,
+            828474
           ],
           "options": []
         },
